@@ -12,7 +12,7 @@ return [
     | jika pengguna tidak memiliki izin tersebut.
     |
     | Tipe item yang didukung:
-    | - heading : pemisah section menu dengan teks penjelas (opsional)
+    | - heading : pemisah section menu
     | - link    : satu tautan menu
     |
     | Heading otomatis disembunyikan bila tidak ada link yang dapat diakses
@@ -24,7 +24,6 @@ return [
         [
             'type' => 'heading',
             'label' => 'Gudang',
-            'description' => 'Inventaris kontainer, master barang, dan riwayat mutasi stok.',
         ],
         [
             'type' => 'link',
@@ -53,7 +52,6 @@ return [
         [
             'type' => 'heading',
             'label' => 'Elektrikal',
-            'description' => 'Katalog alat listrik, peminjaman, dan pengembalian.',
         ],
         [
             'type' => 'link',
@@ -81,7 +79,6 @@ return [
         [
             'type' => 'heading',
             'label' => 'Monitoring & Laporan',
-            'description' => 'Rekap data stok dan ekspor laporan.',
         ],
         [
             'type' => 'link',
@@ -94,7 +91,6 @@ return [
         [
             'type' => 'heading',
             'label' => 'Keamanan & Akun',
-            'description' => 'Keamanan akun, audit aktivitas, dan pengelolaan pengguna.',
         ],
         [
             'type' => 'link',

@@ -15,9 +15,6 @@
         @if ($type === 'heading')
             <li class="nav-item ei-nav-section">
                 <div class="nav-heading">{{ $item['label'] }}</div>
-                @if (! empty($item['description']))
-                    <p class="ei-nav-section-desc">{{ $item['description'] }}</p>
-                @endif
             </li>
         @else
             <li class="nav-item">

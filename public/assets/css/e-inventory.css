@@ -78,33 +78,26 @@ html.collapsed #miniSidebar .brand-logo,
     letter-spacing: .12em;
 }
 
-/* Section menu — judul + teks penjelas */
+/* Section menu — judul pemisah antar kelompok menu */
 .ei-nav-section {
-    padding: 1.1rem 1rem .35rem;
+    padding: .7rem .85rem .25rem;
 }
 
-.ei-nav-section .nav-heading {
+#miniSidebar .ei-nav-section .nav-heading,
+.offcanvasNav .ei-nav-section .nav-heading {
     margin: 0;
+    padding: 0;
     font-size: .68rem;
     font-weight: 700;
     line-height: 1.2;
-    text-transform: uppercase;
-}
-
-.ei-nav-section-desc {
-    margin: .3rem 0 0;
-    font-size: .7rem;
-    line-height: 1.45;
+    letter-spacing: .1em;
     color: #64748B;
+    text-transform: uppercase;
 }
 
 html.collapsed #miniSidebar .ei-nav-section {
     padding-left: 0;
     padding-right: 0;
-}
-
-html.collapsed #miniSidebar .ei-nav-section-desc {
-    display: none;
 }
 
 #miniSidebar .nav-link {
@@ -377,6 +370,54 @@ html.expanded #miniSidebar .brand-logo .brand-text {
     width: auto;
     opacity: 1;
     display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Spacing menu sidebar — jarak antar item konsisten & proporsional
+   -------------------------------------------------------------------------- */
+html.expanded #miniSidebar .navbar-nav,
+html.collapsed #miniSidebar .navbar-nav,
+.offcanvasNav .navbar-nav {
+    gap: .125rem;
+    padding: .4rem .5rem .75rem;
+}
+
+html.expanded #miniSidebar .nav-link,
+html.collapsed #miniSidebar .nav-link,
+.offcanvasNav .nav-link {
+    min-height: 2.4rem;
+    margin: 0;
+    padding: .5rem .85rem;
+    font-size: .9375rem;
+    line-height: 1.3;
+}
+
+html.collapsed #miniSidebar .nav-link {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#miniSidebar .nav-icon .ti,
+.offcanvasNav .nav-icon .ti {
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+/* Heading tidak terlalu jauh dari item pertama di bawahnya */
+#miniSidebar .navbar-nav > .ei-nav-section,
+.offcanvasNav .navbar-nav > .ei-nav-section {
+    padding: .9rem .85rem .3rem;
+}
+
+#miniSidebar .navbar-nav > .ei-nav-section:first-child,
+.offcanvasNav .navbar-nav > .ei-nav-section:first-child {
+    padding-top: .35rem;
+}
+
+/* Kartu pengguna lebih ringkas agar tidak mendorong menu terlalu jauh */
+.sidebar-user > .px-3.py-4 {
+    padding-top: .75rem !important;
+    padding-bottom: .75rem !important;
 }
 
 /* --------------------------------------------------------------------------
