@@ -6,6 +6,8 @@
 
 <title>@yield('title', 'Dashboard') | {{ config('dasher.brand.name') }}</title>
 
+<meta name="description" content="Sistem inventaris kontainer & alat kelistrikan terpadu.">
+
 <!-- Favicon -->
 <link rel="apple-touch-icon" sizes="57x57" href="{{ asset('assets/images/favicon/apple-icon-57x57.png') }}" />
 <link rel="apple-touch-icon" sizes="60x60" href="{{ asset('assets/images/favicon/apple-icon-60x60.png') }}" />
@@ -40,11 +42,14 @@
 <!-- Libs CSS -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
 <link rel="stylesheet" href="{{ asset('assets/libs/simplebar/dist/simplebar.min.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/libs/@tabler/icons-webfont/tabler-icons.min.css') }}" />
 
 <!-- Theme CSS -->
 <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}" />
+
+<!-- E-Inventory design tokens & components -->
+<link rel="stylesheet" href="{{ asset('assets/css/e-inventory.css') }}?v={{ @filemtime(public_path('assets/css/e-inventory.css')) ?: '1' }}" />
 
 @stack('styles')

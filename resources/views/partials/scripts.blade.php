@@ -5,5 +5,9 @@
 <!-- Theme JS -->
 <script src="{{ asset('assets/js/main.js') }}"></script>
 
+<!-- App & Passkeys / WebAuthn client -->
+@vite('resources/js/app.js')
+@vite('resources/js/passkeys.js')
+
 {{-- Script khusus per halaman: @push('scripts') ... @endpush --}}
 @stack('scripts')

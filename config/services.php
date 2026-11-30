@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => env('WHATSAPP_GATEWAY_ENABLED', false),
+        'driver' => env('WHATSAPP_GATEWAY_DRIVER', 'generic'),
+        'endpoint' => env('WHATSAPP_GATEWAY_ENDPOINT'),
+        'token' => env('WHATSAPP_GATEWAY_TOKEN'),
+        'sender' => env('WHATSAPP_GATEWAY_SENDER'),
+        'country_code' => env('WHATSAPP_GATEWAY_COUNTRY_CODE', '62'),
+        'timeout' => env('WHATSAPP_GATEWAY_TIMEOUT', 10),
+    ],
+
 ];

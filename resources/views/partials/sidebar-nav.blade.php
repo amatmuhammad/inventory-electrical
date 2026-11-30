@@ -1,5 +1,7 @@
 @php
     use App\Support\Navigation;
+
+    $currentUser = auth()->user();
 @endphp
 
 <ul class="navbar-nav flex-column">
@@ -25,20 +27,35 @@
     @endforeach
 
     {{-- Kartu pengguna di bagian bawah sidebar --}}
-    <li>
-        <div class="text-center py-5">
-            <div>
-                <img src="{{ asset('assets/images/avatar/avatar-1.jpg') }}" alt="" class="avatar avatar-md rounded-circle">
-
-                <div class="my-3">
-                    <h5 class="mb-1 fs-6">{{ auth()->user()?->name ?? 'Guest' }}</h5>
-                    <span class="text-secondary small">{{ auth()->user()?->email ?? 'guest@example.com' }}</span>
+    <li class="mt-auto">
+        <div class="px-3 py-4">
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background:rgba(148,163,184,.08)">
+                <span class="ei-avatar">{{ $currentUser?->initials() ?? 'GU' }}</span>
+                <div class="min-w-0">
+                    <div class="text-white fw-semibold text-truncate" style="max-width:150px">
+                        {{ $currentUser?->name ?? 'Guest' }}
+                    </div>
+                    <div class="small text-truncate" style="max-width:150px;color:#94A3B8">
+                        {{ $currentUser?->primaryRoleLabel() ?? 'Tamu' }}
+                    </div>
                 </div>
-
-                <span class="badge bg-primary-subtle text-primary-emphasis">
-                    Core v{{ config('dasher.version') }}
-                </span>
             </div>
+
+            @if ($currentUser)
+                <div class="d-flex align-items-center justify-content-between mt-3 px-1">
+                    <span class="ei-division-badge" data-division="{{ $currentUser->division()->value }}">
+                        <i class="ti ti-{{ $currentUser->division()->icon() }}"></i>
+                        {{ $currentUser->division()->label() }}
+                    </span>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-link text-decoration-none p-0" style="color:#94A3B8">
+                            <i class="ti ti-logout"></i>
+                        </button>
+                    </form>
+                </div>
+            @endif
         </div>
     </li>
 </ul>

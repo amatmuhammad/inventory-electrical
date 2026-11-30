@@ -11,6 +11,7 @@
             @include('partials.topbar')
 
             <main class="custom-container">
+                @include('partials.due-alert')
                 @include('partials.flash')
 
                 @yield('content')

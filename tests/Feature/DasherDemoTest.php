@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 class DasherDemoTest extends TestCase
@@ -14,8 +15,8 @@ class DasherDemoTest extends TestCase
     {
         parent::setUp();
 
-        if (! is_file(base_path('routes/demo.php'))) {
-            $this->markTestSkipped('routes/demo.php tidak terpasang, tidak ada halaman demo.');
+        if (! Route::has('analytics')) {
+            $this->markTestSkipped('Route demo tidak dimuat, tidak ada halaman demo.');
         }
     }
 

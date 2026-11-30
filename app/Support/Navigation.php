@@ -27,23 +27,18 @@ class Navigation
         }
 
         $items = array_merge($items, (array) config('navigation.items', []));
-        $items = array_merge($items, static::demoItems());
 
-        return $items;
-    }
+        $user = auth()->user();
 
-    /**
-     * Item menu demo, hanya dimuat kalau routes/demo.php masih terpasang.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    public static function demoItems(): array
-    {
-        if (! is_file(base_path('routes/demo.php'))) {
-            return [];
-        }
+        return array_values(array_filter($items, function (array $item) use ($user): bool {
+            $permission = $item['permission'] ?? null;
 
-        return (array) config('navigation_demo.items', []);
+            if (! $permission) {
+                return true;
+            }
+
+            return $user?->can($permission) ?? false;
+        }));
     }
 
     /**

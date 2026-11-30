@@ -21,9 +21,9 @@ class DasherCoreTest extends TestCase
         $this->get('/login')->assertOk();
     }
 
-    public function test_register_page_can_be_rendered(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $this->get('/register')->assertOk();
+        $this->get('/register')->assertNotFound();
     }
 
     public function test_authenticated_user_can_open_home_page(): void
