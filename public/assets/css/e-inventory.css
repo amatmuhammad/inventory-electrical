@@ -80,7 +80,9 @@ html.collapsed #miniSidebar .brand-logo,
 
 /* Section menu — judul pemisah antar kelompok menu */
 .ei-nav-section {
-    padding: .7rem .85rem .25rem;
+    margin-top: .45rem;
+    padding: 1rem .85rem .3rem;
+    border-top: 1px solid rgba(148, 163, 184, .14);
 }
 
 #miniSidebar .ei-nav-section .nav-heading,
@@ -96,8 +98,9 @@ html.collapsed #miniSidebar .brand-logo,
 }
 
 html.collapsed #miniSidebar .ei-nav-section {
-    padding-left: 0;
-    padding-right: 0;
+    margin-top: 0;
+    padding: .2rem 0;
+    border-top: 0;
 }
 
 #miniSidebar .nav-link {
@@ -406,12 +409,14 @@ html.collapsed #miniSidebar .nav-link {
 /* Heading tidak terlalu jauh dari item pertama di bawahnya */
 #miniSidebar .navbar-nav > .ei-nav-section,
 .offcanvasNav .navbar-nav > .ei-nav-section {
-    padding: .9rem .85rem .3rem;
+    padding: 1rem .85rem .3rem;
 }
 
 #miniSidebar .navbar-nav > .ei-nav-section:first-child,
 .offcanvasNav .navbar-nav > .ei-nav-section:first-child {
+    margin-top: 0;
     padding-top: .35rem;
+    border-top: 0;
 }
 
 /* Kartu pengguna lebih ringkas agar tidak mendorong menu terlalu jauh */
