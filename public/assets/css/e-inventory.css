@@ -863,6 +863,97 @@ a.ei-icon-btn { text-decoration: none; }
 .ei-table tbody tr:last-child td { border-bottom: 0; }
 .ei-table tbody tr:hover { background: #F8FAFC; }
 
+/* Toolbar jumlah data & navigasi halaman */
+.ei-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--ei-border);
+    background: #FFFFFF;
+}
+
+.ei-table-count {
+    font-size: .8rem;
+    color: var(--ei-text-muted);
+}
+
+.ei-table-count strong {
+    color: var(--ei-text-2);
+    font-weight: 600;
+}
+
+.ei-per-page {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    font-size: .8rem;
+    color: var(--ei-text-muted);
+    white-space: nowrap;
+}
+
+.ei-per-page-select {
+    width: auto;
+    min-width: 4.5rem;
+    min-height: 2rem;
+    padding: .3rem 1.75rem .3rem .55rem;
+    border-radius: 8px;
+    border-color: var(--ei-border);
+    background-color: #FFFFFF;
+    color: var(--ei-text-2);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.ei-per-page-select:focus {
+    border-color: var(--ei-primary);
+    box-shadow: 0 0 0 .15rem rgba(30, 64, 175, .12);
+}
+
+.ei-pagination {
+    display: flex;
+    justify-content: center;
+}
+
+.ei-pagination .pagination {
+    gap: .25rem;
+    flex-wrap: wrap;
+}
+
+.ei-pagination .page-link {
+    min-width: 2.1rem;
+    padding: .35rem .6rem;
+    border: 1px solid var(--ei-border);
+    border-radius: 8px;
+    color: var(--ei-text-2);
+    font-size: .8rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.ei-pagination .page-link:hover {
+    background: var(--ei-info-soft);
+    border-color: var(--ei-info);
+    color: var(--ei-primary);
+}
+
+.ei-pagination .page-item.active .page-link {
+    background: var(--ei-primary);
+    border-color: var(--ei-primary);
+    color: #FFFFFF;
+}
+
+.ei-pagination .page-item.disabled .page-link {
+    background: #FFFFFF;
+    border-color: var(--ei-border);
+    color: var(--ei-text-muted);
+}
+
 /* Stock bar */
 .ei-stockbar {
     height: 6px;

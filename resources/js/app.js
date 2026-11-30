@@ -35,4 +35,56 @@ function tickCountdowns() {
 document.addEventListener('DOMContentLoaded', () => {
     tickCountdowns();
     setInterval(tickCountdowns, 1000);
+
+    restoreScrollPosition();
 });
+
+/* --------------------------------------------------------------------------
+   Pertahankan posisi scroll saat halaman di-refresh atau pagination diklik.
+   Hanya dipulihkan jika path halaman masih sama, sehingga pindah menu tetap
+   mulai dari atas.
+   -------------------------------------------------------------------------- */
+const SCROLL_STORAGE_KEY = 'ei:scroll-position';
+
+if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+}
+
+function rememberScrollPosition() {
+    try {
+        window.sessionStorage.setItem(SCROLL_STORAGE_KEY, JSON.stringify({
+            path: window.location.pathname,
+            y: window.scrollY,
+        }));
+    } catch (error) {
+        // sessionStorage bisa diblokir oleh mode privasi; abaikan.
+    }
+}
+
+function restoreScrollPosition() {
+    let saved = null;
+
+    try {
+        saved = JSON.parse(window.sessionStorage.getItem(SCROLL_STORAGE_KEY));
+    } catch (error) {
+        return;
+    }
+
+    if (!saved || saved.path !== window.location.pathname) {
+        return;
+    }
+
+    requestAnimationFrame(() => {
+        window.scrollTo(0, saved.y);
+
+        try {
+            window.sessionStorage.removeItem(SCROLL_STORAGE_KEY);
+        } catch (error) {
+            // abaikan
+        }
+    });
+}
+
+window.addEventListener('pagehide', rememberScrollPosition);
+window.addEventListener('beforeunload', rememberScrollPosition);
+
