@@ -85,7 +85,7 @@ html.collapsed #miniSidebar .brand-logo,
     border-top: 1px solid rgba(148, 163, 184, .14);
 }
 
-#miniSidebar .ei-nav-section .nav-heading,
+html.expanded #miniSidebar .ei-nav-section .nav-heading,
 .offcanvasNav .ei-nav-section .nav-heading {
     margin: 0;
     padding: 0;
