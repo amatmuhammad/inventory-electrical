@@ -9,6 +9,7 @@ use App\Notifications\BorrowDueSoonNotification;
 use App\Notifications\BorrowOverdueEscalationNotification;
 use App\Notifications\BorrowOverdueNotification;
 use App\Notifications\BorrowUrgentDueNotification;
+use App\Services\AuditLogger;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
@@ -71,6 +72,19 @@ class CheckBorrowDueDates extends Command
                     ])->saveQuietly();
 
                     $borrow->borrower?->notify(new BorrowOverdueNotification($borrow));
+
+                    app(AuditLogger::class)->record(
+                        'electrical',
+                        'borrow_overdue',
+                        "Peminjaman {$borrow->tool?->tool_name} melewati batas waktu",
+                        $borrow,
+                        [
+                            'borrower_id' => $borrow->borrower_id,
+                            'return_due_at' => optional($borrow->return_due_at)->toIso8601String(),
+                        ],
+                        null,
+                        false,
+                    );
 
                     if ($heads->isNotEmpty()) {
                         Notification::send($heads, new BorrowOverdueEscalationNotification($borrow));

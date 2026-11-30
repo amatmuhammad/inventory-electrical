@@ -55,7 +55,7 @@ class BorrowTransaction extends Model
 
     public function tool(): BelongsTo
     {
-        return $this->belongsTo(ElectricalTool::class, 'tool_id');
+        return $this->belongsTo(ElectricalTool::class, 'tool_id')->withTrashed();
     }
 
     public function borrower(): BelongsTo

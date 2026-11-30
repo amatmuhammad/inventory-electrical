@@ -123,4 +123,18 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Mode
+    |--------------------------------------------------------------------------
+    |
+    | Menampilkan akun demo pada halaman login dan mengizinkan seeder demo
+    | membuat akun contoh. Wajib dinonaktifkan pada environment production.
+    |
+    */
+
+    'demo_mode' => (bool) env('DEMO_MODE', env('APP_ENV', 'production') === 'local'),
+
+    'demo_password' => env('DEMO_PASSWORD', 'E-Inventory#2026'),
+
 ];

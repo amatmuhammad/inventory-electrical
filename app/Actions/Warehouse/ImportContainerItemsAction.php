@@ -65,7 +65,7 @@ class ImportContainerItemsAction
                 $sku = $this->value($row, $columns, 'sku_code');
                 $name = $this->value($row, $columns, 'item_name');
                 $quantityRaw = $this->value($row, $columns, 'quantity_initial');
-                $quantity = (int) preg_replace('/[^0-9]/', '', (string) $quantityRaw);
+                $quantity = $this->parseQuantity($quantityRaw);
 
                 if ($sku === '' || $name === '' || $quantity < 1) {
                     $summary['skipped']++;
@@ -82,11 +82,18 @@ class ImportContainerItemsAction
                     'condition_note' => $this->value($row, $columns, 'condition_note') ?: null,
                 ];
 
-                $existing = ContainerItem::query()
+                $existing = ContainerItem::withTrashed()
                     ->where('container_id', $container->id)
                     ->where('sku_code', $sku)
                     ->lockForUpdate()
                     ->first();
+
+                if ($existing?->trashed()) {
+                    $summary['skipped']++;
+                    $summary['errors'][] = "Baris {$line}: SKU {$sku} pernah dihapus. Pulihkan data lama atau gunakan SKU lain.";
+
+                    continue;
+                }
 
                 if ($existing) {
                     $before = $existing->quantity_current;
@@ -204,6 +211,17 @@ class ImportContainerItemsAction
         }
 
         return trim((string) ($row[$columns[$key]] ?? ''));
+    }
+
+    /**
+     * @param  array<int, mixed>  $row
+     */
+    private function parseQuantity(string $value): int
+    {
+        $normalized = preg_replace('/[^0-9,.\-]/', '', $value) ?? '';
+        $normalized = str_replace(',', '.', $normalized);
+
+        return (int) round((float) $normalized);
     }
 
     /**

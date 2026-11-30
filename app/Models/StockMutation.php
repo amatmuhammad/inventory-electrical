@@ -43,7 +43,7 @@ class StockMutation extends Model
 
     public function item(): BelongsTo
     {
-        return $this->belongsTo(ContainerItem::class, 'container_item_id');
+        return $this->belongsTo(ContainerItem::class, 'container_item_id')->withTrashed();
     }
 
     public function handler(): BelongsTo

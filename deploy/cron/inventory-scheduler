@@ -1,0 +1,8 @@
+# Jalankan sebagai user aplikasi (mis. www-data) melalui crontab:
+#   crontab -e -u www-data
+#
+# Laravel Scheduler menjalankan:
+# - borrows:check-due-dates setiap 15 menit
+# - queue:work --stop-when-empty setiap menit (fallback bila Supervisor tidak dipakai)
+# - db:backup setiap hari pukul 01:30
+* * * * * cd /var/www/inventory-electrical && php artisan schedule:run >> storage/logs/scheduler.log 2>&1

@@ -192,6 +192,12 @@ class ContainerController extends Controller
             $summary = $action->handle($container, $request->file('file'), $request->user());
         } catch (ValidationException $exception) {
             return back()->withErrors($exception->errors())->withInput();
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return back()
+                ->withErrors(['file' => 'File tidak dapat dibaca. Pastikan format Excel/CSV valid dan tidak rusak.'])
+                ->withInput();
         }
 
         $message = "Import selesai: {$summary['imported']} barang baru, {$summary['updated']} barang diperbarui, {$summary['skipped']} baris dilewati.";

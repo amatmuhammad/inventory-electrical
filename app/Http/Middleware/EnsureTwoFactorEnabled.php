@@ -17,7 +17,9 @@ class EnsureTwoFactorEnabled
         }
 
         if ($request->routeIs(
-            'security.*',
+            'security.index',
+            'security.logout-others',
+            'security.sessions.destroy',
             'two-factor.*',
             'password.confirm',
             'password.confirmation',

@@ -15,7 +15,13 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = 'E-Inventory#2026';
+        if (! config('app.demo_mode')) {
+            $this->command?->warn('DemoDataSeeder dilewati karena DEMO_MODE tidak aktif.');
+
+            return;
+        }
+
+        $password = (string) config('app.demo_password', 'E-Inventory#2026');
 
         $users = [
             [

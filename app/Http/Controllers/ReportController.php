@@ -88,6 +88,11 @@ class ReportController extends Controller
      */
     private function period(Request $request): array
     {
+        $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date'],
+        ]);
+
         $from = Carbon::parse($request->date('from') ?? now()->startOfMonth())->startOfDay();
         $to = Carbon::parse($request->date('to') ?? now())->endOfDay();
 

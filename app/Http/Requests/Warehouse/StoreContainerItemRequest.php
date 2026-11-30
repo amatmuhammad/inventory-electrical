@@ -25,8 +25,7 @@ class StoreContainerItemRequest extends FormRequest
                 'string',
                 'max:50',
                 Rule::unique('container_items', 'sku_code')
-                    ->where('container_id', $container?->id)
-                    ->whereNull('deleted_at'),
+                    ->where('container_id', $container?->id),
             ],
             'item_name' => ['required', 'string', 'max:150'],
             'category' => ['nullable', 'string', 'max:100'],
@@ -43,7 +42,7 @@ class StoreContainerItemRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'sku_code.unique' => 'SKU tersebut sudah ada di kontainer ini.',
+            'sku_code.unique' => 'SKU tersebut sudah ada di kontainer ini (termasuk data yang pernah dihapus).',
             'quantity_initial.min' => 'Jumlah awal minimal 1.',
         ];
     }

@@ -26,7 +26,6 @@ class UpdateContainerItemRequest extends FormRequest
                 'max:50',
                 Rule::unique('container_items', 'sku_code')
                     ->where('container_id', $item?->container_id)
-                    ->whereNull('deleted_at')
                     ->ignore($item),
             ],
             'item_name' => ['required', 'string', 'max:150'],

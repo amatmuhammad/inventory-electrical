@@ -12,6 +12,11 @@ Schedule::command('borrows:check-due-dates')
     ->everyFifteenMinutes()
     ->withoutOverlapping();
 
-Schedule::command('queue:work --stop-when-empty --tries=3 --timeout=90')
+Schedule::command('queue:work --stop-when-empty --tries=3 --timeout=60')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('db:backup')
+    ->dailyAt('01:30')
+    ->withoutOverlapping()
+    ->onOneServer();

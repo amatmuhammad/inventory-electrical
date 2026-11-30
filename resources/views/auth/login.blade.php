@@ -73,13 +73,15 @@
         <i class="ti ti-fingerprint me-1 fs-5"></i> Masuk dengan Passkey
     </button>
 
-    <div class="ei-demo-box mt-4">
-        <div class="fw-semibold text-uppercase mb-2" style="letter-spacing:.08em">Akun demo</div>
-        <div class="d-flex justify-content-between"><span>Super Admin</span><code>admin@e-inventory.local</code></div>
-        <div class="d-flex justify-content-between"><span>Kadiv Gudang</span><code>kadiv.gudang@e-inventory.local</code></div>
-        <div class="d-flex justify-content-between"><span>Staf Gudang</span><code>staf.gudang@e-inventory.local</code></div>
-        <div class="mt-2 pt-2 border-top border-dashed">Password: <code>E-Inventory#2026</code></div>
-    </div>
+    @if (config('app.demo_mode'))
+        <div class="ei-demo-box mt-4">
+            <div class="fw-semibold text-uppercase mb-2" style="letter-spacing:.08em">Akun demo</div>
+            <div class="d-flex justify-content-between"><span>Super Admin</span><code>admin@e-inventory.local</code></div>
+            <div class="d-flex justify-content-between"><span>Kadiv Gudang</span><code>kadiv.gudang@e-inventory.local</code></div>
+            <div class="d-flex justify-content-between"><span>Staf Gudang</span><code>staf.gudang@e-inventory.local</code></div>
+            <div class="mt-2 pt-2 border-top border-dashed">Password: <code>{{ config('app.demo_password') }}</code></div>
+        </div>
+    @endif
 
     <p class="text-center text-secondary small mt-4 mb-0">
         Akun dibuat oleh Super Admin. Hubungi IT bila butuh akses.
