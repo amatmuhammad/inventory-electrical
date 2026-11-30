@@ -1,0 +1,44 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use App\Support\Dasher;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class DasherCoreTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guest_is_redirected_to_login(): void
+    {
+        $this->get(Dasher::homeUrl())->assertRedirect('/login');
+    }
+
+    public function test_login_page_can_be_rendered(): void
+    {
+        $this->get('/login')->assertOk();
+    }
+
+    public function test_register_page_can_be_rendered(): void
+    {
+        $this->get('/register')->assertOk();
+    }
+
+    public function test_authenticated_user_can_open_home_page(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get(Dasher::homeUrl())->assertOk();
+    }
+
+    public function test_home_page_uses_configured_route_and_path(): void
+    {
+        $this->assertSame(config('dasher.home.route'), Dasher::homeRoute());
+        $this->assertSame(
+            url(config('dasher.home.path')),
+            Dasher::homeUrl()
+        );
+    }
+}
