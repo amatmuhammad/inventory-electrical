@@ -426,6 +426,124 @@ html.collapsed #miniSidebar .nav-link {
 }
 
 /* --------------------------------------------------------------------------
+   Sidebar — aksen warna per kelompok menu
+   -------------------------------------------------------------------------- */
+#miniSidebar,
+html.expanded #miniSidebar,
+html.collapsed #miniSidebar,
+.offcanvasNav {
+    background:
+        radial-gradient(circle at 0% 0%, rgba(45, 212, 191, .16), transparent 42%),
+        radial-gradient(circle at 100% 10%, rgba(129, 140, 248, .18), transparent 46%),
+        linear-gradient(165deg, #0B1220 0%, #101B31 48%, #0A1E2A 100%) !important;
+}
+
+html.expanded #miniSidebar .brand-logo,
+html.collapsed #miniSidebar .brand-logo,
+html.expanded #miniSidebar .navbar-nav,
+html.collapsed #miniSidebar .navbar-nav,
+.offcanvasNav .navbar-nav,
+.offcanvasNav .offcanvas-header {
+    background: transparent !important;
+}
+
+/* Token warna tiap kelompok menu */
+#miniSidebar .nav-item,
+.offcanvasNav .nav-item {
+    --nav-accent: #A5B4FC;
+    --nav-accent-soft: #A5B4FC;
+    --nav-active-start: #4338CA;
+    --nav-active-end: #2563EB;
+    --nav-border: rgba(165, 180, 252, .22);
+}
+
+#miniSidebar .nav-item[data-tone="teal"],
+.offcanvasNav .nav-item[data-tone="teal"] {
+    --nav-accent: #2DD4BF;
+    --nav-accent-soft: #5EEAD4;
+    --nav-active-start: #0F766E;
+    --nav-active-end: #0D9488;
+    --nav-border: rgba(45, 212, 191, .24);
+}
+
+#miniSidebar .nav-item[data-tone="amber"],
+.offcanvasNav .nav-item[data-tone="amber"] {
+    --nav-accent: #FBBF24;
+    --nav-accent-soft: #FCD34D;
+    --nav-active-start: #B45309;
+    --nav-active-end: #D97706;
+    --nav-border: rgba(251, 191, 36, .24);
+}
+
+#miniSidebar .nav-item[data-tone="sky"],
+.offcanvasNav .nav-item[data-tone="sky"] {
+    --nav-accent: #38BDF8;
+    --nav-accent-soft: #7DD3FC;
+    --nav-active-start: #0369A1;
+    --nav-active-end: #0284C7;
+    --nav-border: rgba(56, 189, 248, .24);
+}
+
+#miniSidebar .nav-item[data-tone="violet"],
+.offcanvasNav .nav-item[data-tone="violet"] {
+    --nav-accent: #A78BFA;
+    --nav-accent-soft: #C4B5FD;
+    --nav-active-start: #6D28D9;
+    --nav-active-end: #7C3AED;
+    --nav-border: rgba(167, 139, 250, .24);
+}
+
+/* Ikon berwarna sesuai kelompoknya */
+#miniSidebar .nav-link .nav-icon .ti,
+.offcanvasNav .nav-link .nav-icon .ti {
+    color: var(--nav-accent);
+    transition: color .15s ease;
+}
+
+#miniSidebar .nav-link:hover .nav-icon .ti,
+#miniSidebar .nav-link:focus .nav-icon .ti,
+.offcanvasNav .nav-link:hover .nav-icon .ti,
+.offcanvasNav .nav-link:focus .nav-icon .ti {
+    color: #FFFFFF;
+}
+
+/* Menu aktif memakai gradien sesuai warna kelompok */
+#miniSidebar .nav-link.active,
+.offcanvasNav .nav-link.active {
+    background: linear-gradient(135deg, var(--nav-active-start) 0%, var(--nav-active-end) 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 20px -10px var(--nav-active-start);
+}
+
+#miniSidebar .nav-link.active .nav-icon .ti,
+.offcanvasNav .nav-link.active .nav-icon .ti {
+    color: #FFFFFF;
+}
+
+/* Judul pemisah ikut berwarna, tetap lembut agar mudah dibaca */
+html.expanded #miniSidebar .ei-nav-section .nav-heading,
+.offcanvasNav .ei-nav-section .nav-heading {
+    color: var(--nav-accent-soft);
+}
+
+#miniSidebar .ei-nav-section,
+.offcanvasNav .ei-nav-section {
+    border-top-color: var(--nav-border);
+}
+
+/* Scrollbar bernuansa sidebar */
+#miniSidebar .navbar-nav::-webkit-scrollbar,
+.offcanvasNav .navbar-nav::-webkit-scrollbar {
+    width: 7px;
+}
+
+#miniSidebar .navbar-nav::-webkit-scrollbar-thumb,
+.offcanvasNav .navbar-nav::-webkit-scrollbar-thumb {
+    background: rgba(129, 140, 248, .35);
+    border-radius: 999px;
+}
+
+/* --------------------------------------------------------------------------
    Top bar / navbar admin
    -------------------------------------------------------------------------- */
 .navbar-glass {

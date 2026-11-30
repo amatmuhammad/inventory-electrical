@@ -12,8 +12,10 @@ return [
     | jika pengguna tidak memiliki izin tersebut.
     |
     | Tipe item yang didukung:
-    | - heading : pemisah section menu
+    | - heading : pemisah section menu (opsional: tone warna)
     | - link    : satu tautan menu
+    |
+    | Tone warna yang tersedia: teal, amber, sky, violet.
     |
     | Heading otomatis disembunyikan bila tidak ada link yang dapat diakses
     | di bawahnya.
@@ -24,6 +26,7 @@ return [
         [
             'type' => 'heading',
             'label' => 'Gudang',
+            'tone' => 'teal',
         ],
         [
             'type' => 'link',
@@ -52,6 +55,7 @@ return [
         [
             'type' => 'heading',
             'label' => 'Elektrikal',
+            'tone' => 'amber',
         ],
         [
             'type' => 'link',
@@ -79,6 +83,7 @@ return [
         [
             'type' => 'heading',
             'label' => 'Monitoring & Laporan',
+            'tone' => 'sky',
         ],
         [
             'type' => 'link',
@@ -91,6 +96,7 @@ return [
         [
             'type' => 'heading',
             'label' => 'Keamanan & Akun',
+            'tone' => 'violet',
         ],
         [
             'type' => 'link',

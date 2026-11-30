@@ -3,6 +3,7 @@
 
     $currentUser = auth()->user();
     $navPrefix = $navPrefix ?? 'nav';
+    $tone = 'indigo';
 @endphp
 
 <ul class="navbar-nav flex-column">
@@ -10,14 +11,18 @@
         @php
             $type = $item['type'] ?? 'link';
             $active = Navigation::isActive($item);
+
+            if ($type === 'heading') {
+                $tone = $item['tone'] ?? 'indigo';
+            }
         @endphp
 
         @if ($type === 'heading')
-            <li class="nav-item ei-nav-section">
+            <li class="nav-item ei-nav-section" data-tone="{{ $tone }}">
                 <div class="nav-heading">{{ $item['label'] }}</div>
             </li>
         @else
-            <li class="nav-item">
+            <li class="nav-item" data-tone="{{ $tone }}">
                 <a class="nav-link{{ $active ? ' active' : '' }}" href="{{ route($item['route']) }}"
                     @if ($active) aria-current="page" @endif>
                     <span class="nav-icon">
