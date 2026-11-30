@@ -1,1 +1,105 @@
-function setSidebarHeight(){var e,t=document.getElementById("miniSidebar"),d=document.getElementById("content");t&&d&&(d=d.getBoundingClientRect().height,e=window.innerHeight,t.style.height=Math.max(e-45,d)+"px")}document.addEventListener("DOMContentLoaded",()=>{document.getElementById("miniSidebar"),document.getElementById("content");var e=document.querySelectorAll(".sidebar-toggle");localStorage.getItem("sidebarExpanded");e.forEach(e=>{e.addEventListener("click",()=>{"true"===localStorage.getItem("sidebarExpanded")?(document.documentElement.classList.add("collapsed"),document.documentElement.classList.remove("expanded"),localStorage.setItem("sidebarExpanded","false")):(document.documentElement.classList.remove("collapsed"),document.documentElement.classList.add("expanded"),localStorage.setItem("sidebarExpanded","true"))})}),document.querySelectorAll(".dropdown-submenu").forEach(n=>{n.addEventListener("click",e=>{var t=n.querySelector(".dropdown-menu"),d=e.target.closest("a");d&&"#!"!==d.getAttribute("href")||(e.stopPropagation(),e.preventDefault(),t.classList.toggle("show",isVisible))})})}),document.addEventListener("DOMContentLoaded",function(){var d=window.location.href,n=window.location.pathname;n.startsWith("/")&&(n=n.substring(1)),document.querySelectorAll("#miniSidebar .nav-item .nav-link, #miniSidebar .dropdown-item").forEach(function(e){var t=e.getAttribute("href");!t||"#"===t||(t=t.startsWith("/")?t.substring(1):t)!==n&&e.href!==d||(e.classList.add("active"),e.closest(".dropdown-menu")&&((t=e.closest(".dropdown").querySelector(".dropdown-toggle"))&&(t.classList.add("active"),t.setAttribute("aria-expanded","true"),t.nextElementSibling.classList.add("show")),e.closest(".dropdown-submenu"))&&(t=e.closest(".dropdown-submenu").querySelector(".dropdown-toggle"))&&(t.classList.add("active"),t.setAttribute("aria-expanded","true"),t.nextElementSibling.classList.add("show")))})}),window.addEventListener("load",setSidebarHeight),window.addEventListener("resize",setSidebarHeight);const observer=new MutationObserver(setSidebarHeight);observer.observe(document.getElementById("content"),{childList:!0,subtree:!0});
+/* Sidebar mini navigation
+   - Menyimpan preferensi lebar sidebar di localStorage ("sidebarExpanded").
+   - Kelas `expanded` / `collapsed` dipasang pada <html> agar CSS bisa mengatur
+     lebar sidebar, margin konten, dan ikon tombol toggle.
+*/
+(function () {
+    'use strict';
+
+    var STORAGE_KEY = 'sidebarExpanded';
+    var DESKTOP_QUERY = '(min-width: 991px)';
+    var root = document.documentElement;
+
+    function isExpanded() {
+        return !root.classList.contains('collapsed');
+    }
+
+    function syncToggleState() {
+        var expanded = isExpanded();
+
+        document.querySelectorAll('.sidebar-toggle').forEach(function (toggle) {
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.setAttribute('aria-label', expanded ? 'Ciutkan sidebar' : 'Lebarkan sidebar');
+        });
+    }
+
+    function applyState(expanded) {
+        root.classList.toggle('expanded', expanded);
+        root.classList.toggle('collapsed', !expanded);
+        localStorage.setItem(STORAGE_KEY, expanded ? 'true' : 'false');
+        syncToggleState();
+    }
+
+    function initState() {
+        var stored = localStorage.getItem(STORAGE_KEY);
+        var expanded = stored === null ? !root.classList.contains('collapsed') : stored !== 'false';
+
+        root.classList.toggle('expanded', expanded);
+        root.classList.toggle('collapsed', !expanded);
+        syncToggleState();
+    }
+
+    function syncSidebarHeight() {
+        var sidebar = document.getElementById('miniSidebar');
+        if (!sidebar) {
+            return;
+        }
+
+        if (window.matchMedia(DESKTOP_QUERY).matches) {
+            sidebar.style.height = window.innerHeight + 'px';
+        } else {
+            sidebar.style.removeProperty('height');
+        }
+    }
+
+    function markActiveLink() {
+        var currentHref = window.location.href;
+        var currentPath = window.location.pathname.replace(/^\//, '');
+
+        document.querySelectorAll('#miniSidebar .nav-link, #miniSidebar .dropdown-item').forEach(function (link) {
+            var href = link.getAttribute('href');
+            if (!href || href === '#' || href.charAt(0) === '#') {
+                return;
+            }
+
+            var target = link.href.replace(/^\//, '');
+            var matches = target === currentPath || link.href === currentHref;
+
+            if (!matches) {
+                return;
+            }
+
+            link.classList.add('active');
+            var parentDropdown = link.closest('.dropdown');
+            if (parentDropdown) {
+                var trigger = parentDropdown.querySelector('.dropdown-toggle');
+                if (trigger) {
+                    trigger.classList.add('active');
+                    trigger.setAttribute('aria-expanded', 'true');
+                    var menu = trigger.nextElementSibling;
+                    if (menu) {
+                        menu.classList.add('show');
+                    }
+                }
+            }
+        });
+    }
+
+    initState();
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initState();
+
+        document.querySelectorAll('.sidebar-toggle').forEach(function (toggle) {
+            toggle.addEventListener('click', function () {
+                applyState(!isExpanded());
+                syncSidebarHeight();
+            });
+        });
+
+        markActiveLink();
+        syncSidebarHeight();
+    });
+
+    window.addEventListener('resize', syncSidebarHeight);
+})();

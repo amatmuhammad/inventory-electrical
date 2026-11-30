@@ -11,12 +11,20 @@ return [
     | Setiap link bisa memiliki key "permission"; item otomatis disembunyikan
     | jika pengguna tidak memiliki izin tersebut.
     |
+    | Tipe item yang didukung:
+    | - heading : pemisah section menu dengan teks penjelas (opsional)
+    | - link    : satu tautan menu
+    |
+    | Heading otomatis disembunyikan bila tidak ada link yang dapat diakses
+    | di bawahnya.
+    |
     */
 
     'items' => [
         [
             'type' => 'heading',
-            'label' => 'Operasional Gudang',
+            'label' => 'Gudang',
+            'description' => 'Inventaris kontainer, master barang, dan riwayat mutasi stok.',
         ],
         [
             'type' => 'link',
@@ -44,7 +52,8 @@ return [
         ],
         [
             'type' => 'heading',
-            'label' => 'Operasional Elektrikal',
+            'label' => 'Elektrikal',
+            'description' => 'Katalog alat listrik, peminjaman, dan pengembalian.',
         ],
         [
             'type' => 'link',
@@ -72,6 +81,7 @@ return [
         [
             'type' => 'heading',
             'label' => 'Monitoring & Laporan',
+            'description' => 'Rekap data stok dan ekspor laporan.',
         ],
         [
             'type' => 'link',
@@ -83,7 +93,8 @@ return [
         ],
         [
             'type' => 'heading',
-            'label' => 'Keamanan & Audit',
+            'label' => 'Keamanan & Akun',
+            'description' => 'Keamanan akun, audit aktivitas, dan pengelolaan pengguna.',
         ],
         [
             'type' => 'link',
@@ -107,6 +118,14 @@ return [
             'icon' => 'users-group',
             'permission' => 'users.manage',
             'active' => ['security.users.*'],
+        ],
+        [
+            'type' => 'link',
+            'label' => 'Hak Akses & Permission',
+            'route' => 'security.permissions.index',
+            'icon' => 'lock-access',
+            'permission' => 'permissions.manage',
+            'active' => ['security.permissions.*'],
         ],
     ],
 

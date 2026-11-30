@@ -186,7 +186,7 @@
         <div class="card-header border-bottom px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
                 <h5 class="mb-0"><i class="ti ti-packages me-1"></i> Barang dalam Kontainer</h5>
-                <small class="text-secondary">{{ $items->count() }} SKU terdaftar</small>
+                <small class="text-secondary">{{ $items->total() }} SKU terdaftar</small>
             </div>
             @can('warehouse.manage')
                 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addItemModal">
@@ -276,6 +276,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if ($items->hasPages())
+            <div class="card-footer border-top bg-transparent px-4 py-3 d-flex justify-content-center">
+                {{ $items->links() }}
+            </div>
+        @endif
     </div>
 
     <div class="card card-lg">

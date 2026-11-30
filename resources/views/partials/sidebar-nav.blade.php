@@ -2,18 +2,24 @@
     use App\Support\Navigation;
 
     $currentUser = auth()->user();
+    $navPrefix = $navPrefix ?? 'nav';
 @endphp
 
 <ul class="navbar-nav flex-column">
     @foreach (Navigation::items() as $item)
-        @if (($item['type'] ?? 'link') === 'heading')
-            <li class="nav-item">
+        @php
+            $type = $item['type'] ?? 'link';
+            $active = Navigation::isActive($item);
+        @endphp
+
+        @if ($type === 'heading')
+            <li class="nav-item ei-nav-section">
                 <div class="nav-heading">{{ $item['label'] }}</div>
-                <hr class="mx-5 nav-line mb-1" />
+                @if (! empty($item['description']))
+                    <p class="ei-nav-section-desc">{{ $item['description'] }}</p>
+                @endif
             </li>
         @else
-            @php($active = Navigation::isActive($item))
-
             <li class="nav-item">
                 <a class="nav-link{{ $active ? ' active' : '' }}" href="{{ route($item['route']) }}"
                     @if ($active) aria-current="page" @endif>
@@ -27,7 +33,7 @@
     @endforeach
 
     {{-- Kartu pengguna di bagian bawah sidebar --}}
-    <li class="mt-auto">
+    <li class="mt-auto sidebar-user">
         <div class="px-3 py-4">
             <div class="d-flex align-items-center gap-3 p-3 rounded-3" style="background:rgba(148,163,184,.08)">
                 <span class="ei-avatar">{{ $currentUser?->initials() ?? 'GU' }}</span>

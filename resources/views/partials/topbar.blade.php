@@ -11,12 +11,12 @@
 
 <!-- navbar -->
 <div class="navbar-glass navbar navbar-expand-lg px-0 px-lg-4">
-    <div class="container-fluid px-lg-0">
-        <div class="d-flex align-items-center gap-3">
+    <div class="container-fluid px-lg-0 d-flex align-items-center gap-2 gap-lg-3">
+        <div class="ei-topbar-left d-flex align-items-center gap-2 flex-grow-1">
             <!-- Toggle sidebar di mobile -->
             <div class="d-block d-lg-none">
-                <a class="text-inherit" data-bs-toggle="offcanvas" href="#offcanvasExample" role="button"
-                    aria-controls="offcanvasExample">
+                <a class="text-inherit ei-icon-btn" data-bs-toggle="offcanvas" href="#offcanvasExample" role="button"
+                    aria-controls="offcanvasExample" aria-label="Buka menu navigasi">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 6l16 0" />
@@ -28,14 +28,15 @@
 
             <!-- Collapse / expand sidebar di desktop -->
             <div class="d-none d-lg-block">
-                <a class="sidebar-toggle d-flex p-2" href="javascript:void(0)">
+                <button type="button" class="sidebar-toggle" aria-label="Ciutkan atau lebarkan sidebar"
+                    aria-controls="miniSidebar" aria-expanded="true">
                     <span class="collapse-mini">
                         <i class="ti ti-layout-sidebar-left-expand fs-5 text-secondary"></i>
                     </span>
                     <span class="collapse-expanded">
                         <i class="ti ti-layout-sidebar-left-collapse fs-5 text-secondary"></i>
                     </span>
-                </a>
+                </button>
             </div>
 
             @php
@@ -65,7 +66,7 @@
         </div>
 
         <!-- Navbar nav -->
-        <ul class="list-unstyled d-flex align-items-center mb-0 gap-2">
+        <ul class="list-unstyled d-flex align-items-center mb-0 gap-2 flex-shrink-0">
             <!-- Search -->
             <li class="d-none d-sm-block">
                 <button type="button" class="ei-icon-btn" data-bs-toggle="modal" data-bs-target="#searchModal"
@@ -97,10 +98,10 @@
                     <span class="ei-user-chip">
                         <span class="ei-avatar">{{ $user?->initials() ?? 'GU' }}</span>
                         <span class="d-none d-lg-block lh-1 text-start">
-                            <span class="d-block fw-semibold small">{{ $userName }}</span>
-                            <span class="d-block text-secondary" style="font-size:.68rem">{{ $user?->primaryRoleLabel() }}</span>
+                            <span class="d-block fw-semibold small user-name">{{ $userName }}</span>
+                            <span class="d-block user-role">{{ $user?->primaryRoleLabel() }}</span>
                         </span>
-                        <i class="ti ti-chevron-down text-secondary d-none d-lg-block"></i>
+                        <i class="ti ti-chevron-down dropdown-toggle-icon d-none d-lg-block"></i>
                     </span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-end dropdown-menu-md p-0">
@@ -155,7 +156,7 @@
 <!-- Offcanvas notifikasi -->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasNotification"
     aria-labelledby="offcanvasNotificationLabel" style="width:380px">
-    <div class="sticky-top bg-white">
+    <div class="sticky-top bg-body">
         <div class="offcanvas-header gap-4 border-bottom">
             <div class="d-flex justify-content-between align-items-center w-100">
                 <div>

@@ -78,6 +78,35 @@ html.collapsed #miniSidebar .brand-logo,
     letter-spacing: .12em;
 }
 
+/* Section menu — judul + teks penjelas */
+.ei-nav-section {
+    padding: 1.1rem 1rem .35rem;
+}
+
+.ei-nav-section .nav-heading {
+    margin: 0;
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.ei-nav-section-desc {
+    margin: .3rem 0 0;
+    font-size: .7rem;
+    line-height: 1.45;
+    color: #64748B;
+}
+
+html.collapsed #miniSidebar .ei-nav-section {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html.collapsed #miniSidebar .ei-nav-section-desc {
+    display: none;
+}
+
 #miniSidebar .nav-link {
     color: #CBD5E1 !important;
     font-weight: 500;
@@ -128,25 +157,269 @@ html.collapsed #miniSidebar .brand-logo,
 }
 
 .offcanvasNav .offcanvas-header { border-bottom: 1px solid rgba(148, 163, 184, .15); }
-.offcanvasNav .nav-link { color: #CBD5E1 !important; }
+.offcanvasNav .nav-link {
+    color: #CBD5E1 !important;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.offcanvasNav .nav-link .nav-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 
 /* --------------------------------------------------------------------------
-   Top bar
+   Sidebar shell — layout
+   -------------------------------------------------------------------------- */
+#miniSidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 100vh;
+}
+
+#miniSidebar .brand-logo {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+#miniSidebar .brand-logo > a { width: 100%; }
+html.collapsed #miniSidebar .brand-logo > a { justify-content: center; }
+html.expanded #miniSidebar .brand-logo > a { justify-content: flex-start; }
+
+html.expanded #miniSidebar .navbar-nav,
+html.collapsed #miniSidebar .navbar-nav {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: .5rem;
+}
+
+@media (min-width: 991px) {
+    html.collapsed #miniSidebar,
+    html.expanded #miniSidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        min-height: 100vh;
+        overflow: hidden;
+        z-index: 1030;
+    }
+}
+
+/* Menu: ikon rata, label sejajar */
+#miniSidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+#miniSidebar .nav-link .nav-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.expanded #miniSidebar .nav-link .text,
+html.expanded #miniSidebar .nav-link .dropdown-item .text,
+html.expanded #miniSidebar .dropdown-item .text {
+    margin-left: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar toggle — ikon collapse / expand
+   -------------------------------------------------------------------------- */
+.sidebar-toggle {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    background: var(--ei-card);
+    border: 1px solid var(--ei-border);
+    color: var(--ei-text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+    border-color: var(--ei-primary);
+    color: var(--ei-primary);
+    box-shadow: 0 4px 10px rgba(30, 64, 175, .18);
+}
+
+.sidebar-toggle:active {
+    transform: scale(.96);
+}
+
+.sidebar-toggle:focus-visible {
+    outline: 2px solid var(--ei-primary);
+    outline-offset: 2px;
+}
+
+.sidebar-toggle .collapse-mini,
+.sidebar-toggle .collapse-expanded {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .18s ease, transform .22s ease;
+}
+
+html.expanded .sidebar-toggle .collapse-expanded,
+html.collapsed .sidebar-toggle .collapse-mini {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+}
+
+html.expanded .sidebar-toggle .collapse-mini {
+    opacity: 0;
+    transform: rotate(-90deg) scale(.6);
+    pointer-events: none;
+}
+
+html.collapsed .sidebar-toggle .collapse-expanded {
+    opacity: 0;
+    transform: rotate(90deg) scale(.6);
+    pointer-events: none;
+}
+
+/* Kalahkan aturan display dari theme.css agar ikon tetap terpusat */
+html.expanded #content .navbar-glass .sidebar-toggle .collapse-expanded,
+html.collapsed #content .navbar-glass .sidebar-toggle .collapse-mini {
+    display: flex;
+}
+
+html.expanded #content .navbar-glass .sidebar-toggle .collapse-mini,
+html.collapsed #content .navbar-glass .sidebar-toggle .collapse-expanded {
+    display: flex;
+}
+
+/* --------------------------------------------------------------------------
+   Sidebar collapsed — teks terpotong / hidden
+   -------------------------------------------------------------------------- */
+html.collapsed #miniSidebar .nav-link .text,
+html.collapsed #miniSidebar .nav-link .dropdown-item .text,
+html.collapsed #miniSidebar .nav-heading,
+html.collapsed #miniSidebar .site-logo-text,
+html.collapsed #miniSidebar .brand-logo .brand-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 0;
+    width: 0;
+    display: inline-block;
+    opacity: 0;
+    transition: opacity .2s ease, max-width .2s ease, width .2s ease;
+}
+
+html.collapsed #miniSidebar .nav-link {
+    justify-content: center;
+    gap: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html.collapsed #miniSidebar .nav-link .text { margin-left: 0; }
+
+html.collapsed #miniSidebar .nav-link .icon-size {
+    margin-right: 0 !important;
+}
+
+html.collapsed #miniSidebar .nav-link .nav-icon { flex-basis: auto; width: auto; }
+
+/* Kartu pengguna tidak muat di sidebar sempit */
+html.collapsed #miniSidebar .sidebar-user { display: none; }
+
+html.collapsed #miniSidebar .brand-logo {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html.collapsed #miniSidebar .brand-logo .ei-brand-sub {
+    display: none;
+}
+
+html.expanded #miniSidebar .nav-link {
+    justify-content: flex-start;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+html.expanded #miniSidebar .brand-logo {
+    justify-content: flex-start;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+html.expanded #miniSidebar .nav-link .text,
+html.expanded #miniSidebar .nav-link .dropdown-item .text,
+html.expanded #miniSidebar .nav-heading,
+html.expanded #miniSidebar .site-logo-text,
+html.expanded #miniSidebar .brand-logo .brand-text {
+    max-width: 200px;
+    width: auto;
+    opacity: 1;
+    display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Top bar / navbar admin
    -------------------------------------------------------------------------- */
 .navbar-glass {
-    background-color: rgba(255, 255, 255, .86) !important;
+    background-color: rgba(255, 255, 255, .9) !important;
     border-bottom: 1px solid var(--ei-border) !important;
     backdrop-filter: blur(12px);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
 }
 
 [data-bs-theme="dark"] .navbar-glass {
-    background-color: rgba(15, 23, 42, .82) !important;
-    border-bottom-color: rgba(148, 163, 184, .16) !important;
+    background-color: rgba(15, 23, 42, .88) !important;
+    border-bottom-color: rgba(148, 163, 184, .15) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
 }
 
+.navbar-glass .navbar {
+    padding-top: .5rem;
+    padding-bottom: .5rem;
+}
+
+.navbar-glass .navbar-brand {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -.01em;
+}
+
+/* Tombol toggle di layar kecil berbentuk tautan */
+a.ei-icon-btn { text-decoration: none; }
+
+/* Grup kiri topbar boleh menyusut, aksi kanan tetap utuh */
+.ei-topbar-left { min-width: 0; }
+
+/* Topbar selalu satu baris */
+.navbar-glass .container-fluid { flex-wrap: nowrap; }
+
+/* Icon button */
 .ei-icon-btn {
     width: 38px;
     height: 38px;
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -155,68 +428,133 @@ html.collapsed #miniSidebar .brand-logo,
     background: var(--ei-card);
     color: var(--ei-text-2);
     position: relative;
-    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease, transform .15s ease;
+    cursor: pointer;
 }
 
-.ei-icon-btn:hover { border-color: var(--ei-primary); color: var(--ei-primary); }
+.ei-icon-btn:hover {
+    border-color: var(--ei-primary);
+    color: var(--ei-primary);
+    transform: translateY(-1px);
+}
+
+.ei-icon-btn:active {
+    transform: translateY(0) scale(.97);
+}
+
+.ei-icon-btn svg {
+    width: 18px;
+    height: 18px;
+}
 
 .ei-notif-dot {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
     border-radius: 999px;
     background: var(--ei-danger);
     color: #fff;
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #fff;
+    border: 2px solid var(--ei-card);
+    box-shadow: 0 1px 3px rgba(220, 38, 38, .35);
 }
 
+/* User chip */
 .ei-user-chip {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: .65rem;
-    padding: .35rem .6rem .35rem .35rem;
+    gap: .5rem;
+    padding: .25rem .45rem .25rem .35rem;
     border: 1px solid var(--ei-border);
     border-radius: 999px;
     background: var(--ei-card);
-    transition: border-color .15s ease;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    cursor: pointer;
 }
 
-.ei-user-chip:hover { border-color: var(--ei-primary); }
+.ei-user-chip:hover {
+    border-color: var(--ei-primary);
+    box-shadow: 0 2px 6px rgba(30, 64, 175, .08);
+    transform: translateY(-1px);
+}
 
+/* Avatar inisial — selalu berupa lingkaran */
 .ei-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    --ei-avatar-size: 36px;
+    width: var(--ei-avatar-size);
+    height: var(--ei-avatar-size);
+    flex: 0 0 var(--ei-avatar-size);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1E40AF 0%, #0D9488 100%);
+    color: #FFFFFF;
+    font-size: .78rem;
     font-weight: 700;
-    font-size: .8rem;
-    color: #fff;
-    background: linear-gradient(135deg, #1E40AF, #0D9488);
-    letter-spacing: .02em;
-    flex: 0 0 auto;
+    line-height: 1;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 0 0 0 2px rgba(148, 163, 184, .25);
 }
 
-.ei-avatar.ei-avatar-sm { width: 30px; height: 30px; font-size: .7rem; }
-.ei-avatar.ei-avatar-lg { width: 56px; height: 56px; font-size: 1.1rem; }
+.ei-avatar-sm {
+    --ei-avatar-size: 28px;
+    font-size: .66rem;
+}
 
-/* Division accent */
+.ei-avatar-lg {
+    --ei-avatar-size: 44px;
+    font-size: .95rem;
+}
+
+.ei-user-chip .ei-avatar {
+    --ei-avatar-size: 32px;
+    font-size: .7rem;
+}
+
+.ei-user-chip .user-name {
+    font-weight: 600;
+    font-size: .82rem;
+    color: var(--ei-text);
+    line-height: 1.2;
+}
+
+.ei-user-chip .user-role {
+    font-size: .68rem;
+    color: var(--ei-text-2);
+    display: block;
+    line-height: 1.2;
+}
+
+.ei-user-chip .dropdown-toggle-icon {
+    color: var(--ei-text-2);
+    font-size: .7rem;
+    transition: transform .2s ease, color .2s ease;
+}
+
+.ei-user-chip:hover .dropdown-toggle-icon {
+    color: var(--ei-primary);
+    transform: rotate(180deg);
+}
+
+/* Division badge */
 .ei-division-badge {
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    padding: .2rem .55rem;
+    gap: .3rem;
+    padding: .15rem .5rem;
     border-radius: 999px;
-    font-size: .7rem;
+    font-size: .68rem;
     font-weight: 700;
     letter-spacing: .02em;
     text-transform: uppercase;

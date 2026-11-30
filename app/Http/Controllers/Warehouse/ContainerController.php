@@ -74,7 +74,8 @@ class ContainerController extends Controller
             ->withCount('mutations')
             ->orderBy('rack_location')
             ->orderBy('sku_code')
-            ->get();
+            ->paginate(20)
+            ->withQueryString();
 
         $mutations = StockMutation::query()
             ->with(['item', 'handler'])
@@ -83,20 +84,22 @@ class ContainerController extends Controller
             ->limit(10)
             ->get();
 
-        $rackSummary = $items
+        $rackSummary = $items->getCollection()
             ->whereNotNull('rack_location')
             ->groupBy('rack_location')
             ->map(fn ($group) => [
                 'items' => $group->count(),
-                'stock' => $group->sum('quantity_current'),
+                'stock' => (int) $group->sum('quantity_current'),
             ])
             ->sortKeys();
 
         $stats = [
-            'skus' => $items->count(),
-            'initial' => (int) $items->sum('quantity_initial'),
-            'current' => (int) $items->sum('quantity_current'),
-            'low' => $items->filter(fn (ContainerItem $item) => $item->stockPercentage() <= 25)->count(),
+            'skus' => $container->items()->count(),
+            'initial' => (int) $container->items()->sum('quantity_initial'),
+            'current' => (int) $container->items()->sum('quantity_current'),
+            'low' => (int) $container->items()
+                ->whereRaw('quantity_initial > 0 AND (quantity_current / quantity_initial) <= 0.25')
+                ->count(),
         ];
 
         return view('warehouse.containers.show', compact('container', 'items', 'mutations', 'rackSummary', 'stats'));

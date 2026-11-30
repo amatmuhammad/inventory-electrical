@@ -7,6 +7,7 @@ use App\Http\Controllers\Electrical\ElectricalToolController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Security\AuditLogController;
+use App\Http\Controllers\Security\PermissionController;
 use App\Http\Controllers\Security\SecurityController;
 use App\Http\Controllers\Security\UserController;
 use App\Http\Controllers\Warehouse\ContainerController;
@@ -37,6 +38,14 @@ Route::middleware('auth')->group(function (): void {
     Route::get('audit-log', [AuditLogController::class, 'index'])
         ->middleware('permission:audit.view')
         ->name('security.audit.index');
+
+    Route::prefix('permissions')->name('security.permissions.')
+        ->middleware('can:permissions.manage')
+        ->group(function (): void {
+            Route::get('/', [PermissionController::class, 'index'])->name('index');
+            Route::put('roles', [PermissionController::class, 'updateRoles'])->name('roles.update');
+            Route::put('users/{user}', [PermissionController::class, 'updateUser'])->name('users.update');
+        });
 
     Route::prefix('users')->name('security.users.')->middleware('permission:users.manage')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->name('index');

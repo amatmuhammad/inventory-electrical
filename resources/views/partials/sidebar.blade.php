@@ -18,7 +18,7 @@
         </a>
     </div>
 
-    @include('partials.sidebar-nav')
+    @include('partials.sidebar-nav', ['navPrefix' => 'desktop'])
 </div>
 
 {{-- Sidebar versi mobile --}}
@@ -41,6 +41,6 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body p-0">
-        @include('partials.sidebar-nav')
+        @include('partials.sidebar-nav', ['navPrefix' => 'mobile'])
     </div>
 </div>
