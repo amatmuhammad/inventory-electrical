@@ -195,6 +195,8 @@
             @endcan
         </div>
 
+        @include('partials.table-toolbar', ['paginator' => $items])
+
         <div class="table-responsive">
             <table class="table ei-table align-middle">
                 <thead>

@@ -6,6 +6,7 @@ use App\Enums\RoleEnum;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,7 +52,7 @@ class PermissionController extends Controller
                 });
             })
             ->orderBy('name')
-            ->paginate(15)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         return view('security.permissions.index', [

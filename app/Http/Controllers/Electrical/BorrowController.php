@@ -12,6 +12,7 @@ use App\Http\Requests\Electrical\ExtendBorrowRequest;
 use App\Http\Requests\Electrical\ReturnBorrowRequest;
 use App\Models\BorrowTransaction;
 use App\Models\ElectricalTool;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -44,7 +45,7 @@ class BorrowController extends Controller
             ->when($request->string('due')->toString() === 'safe', fn ($query) => $query->where('return_due_at', '>', now()->addDay()))
             ->orderByRaw('CASE WHEN return_due_at < ? THEN 0 WHEN return_due_at <= ? THEN 1 ELSE 2 END', [now(), now()->addDay()])
             ->orderBy('return_due_at')
-            ->paginate(12)
+            ->paginate(PerPage::resolve($request, 12))
             ->withQueryString();
 
         return view('electrical.borrows.index', [

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Warehouse;
 use App\Http\Controllers\Controller;
 use App\Models\Container;
 use App\Models\ContainerItem;
+use App\Support\PerPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -20,7 +21,7 @@ class StockItemController extends Controller
             ->when($request->string('stock')->toString() === 'low', fn ($query) => $query->whereRaw('quantity_initial > 0 AND (quantity_current / quantity_initial) <= 0.25'))
             ->orderBy('rack_location')
             ->orderBy('item_name')
-            ->paginate(15)
+            ->paginate(PerPage::resolve($request, 15))
             ->withQueryString();
 
         return view('warehouse.items.index', [

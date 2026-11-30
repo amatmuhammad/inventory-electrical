@@ -9,6 +9,7 @@ use App\Http\Requests\Warehouse\StoreStockMutationRequest;
 use App\Models\Container;
 use App\Models\ContainerItem;
 use App\Models\StockMutation;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -33,7 +34,7 @@ class StockMutationController extends Controller
                 fn ($query) => $query->where('container_id', $request->string('container'))
             ))
             ->latest()
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 20))
             ->withQueryString();
 
         return view('warehouse.mutations.index', [

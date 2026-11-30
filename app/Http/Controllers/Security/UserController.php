@@ -9,6 +9,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,7 @@ class UserController extends Controller
             ->when($request->filled('role'), fn ($query) => $query->role($request->string('role')))
             ->when($request->filled('division'), fn ($query) => $query->where('primary_division', $request->string('division')))
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate(PerPage::resolve($request, 12))
             ->withQueryString();
 
         return view('security.users.index', [

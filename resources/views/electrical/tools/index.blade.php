@@ -54,6 +54,9 @@
     <div class="card card-lg">
         <div class="card-header border-bottom px-4 py-3">
             <form method="GET" class="row g-2 align-items-end">
+                @if (request()->filled('per_page'))
+                    <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+                @endif
                 <div class="col-md-5">
                     <label class="form-label" for="q">Cari alat</label>
                     <input type="search" name="q" id="q" value="{{ request('q') }}" class="form-control"
@@ -83,6 +86,8 @@
                 </div>
             </form>
         </div>
+
+        @include('partials.table-toolbar', ['paginator' => $tools])
 
         <div class="table-responsive">
             <table class="table ei-table align-middle">

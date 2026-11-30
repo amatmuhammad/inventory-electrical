@@ -41,6 +41,9 @@
     <div class="card card-lg mb-6">
         <div class="card-body py-3">
             <form method="GET" class="row g-2 align-items-end">
+                @if (request()->filled('per_page'))
+                    <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+                @endif
                 <div class="col-lg-8">
                     <label class="form-label" for="q">Cari</label>
                     <input type="search" name="q" id="q" value="{{ request('q') }}" class="form-control"
@@ -61,6 +64,8 @@
                 </div>
             </form>
         </div>
+
+        @include('partials.table-toolbar', ['paginator' => $borrows])
     </div>
 
     <div class="row row-cols-1 row-cols-lg-2 g-4">

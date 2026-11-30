@@ -38,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureLocalPasskeys();
 
         Paginator::useBootstrapFive();
+        Paginator::defaultView('pagination.ei');
 
         Gate::before(function (User $user, string $ability): ?bool {
             return $user->hasRole(RoleEnum::SUPER_ADMIN->value) ? true : null;

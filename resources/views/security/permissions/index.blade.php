@@ -87,12 +87,17 @@
                 </div>
 
                 <form method="GET" action="{{ route('security.permissions.index') }}" class="d-flex gap-2">
+                    @if (request()->filled('per_page'))
+                        <input type="hidden" name="per_page" value="{{ request('per_page') }}">
+                    @endif
                     <input type="search" name="q" value="{{ request('q') }}" class="form-control"
                         placeholder="Cari nama, email, NIP" aria-label="Cari pengguna">
                     <button type="submit" class="btn btn-white border"><i class="ti ti-search"></i></button>
                 </form>
             </div>
         </div>
+
+        @include('partials.table-toolbar', ['paginator' => $users])
 
         <div class="table-responsive">
             <table class="table ei-table align-middle mb-0">

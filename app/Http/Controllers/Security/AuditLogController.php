@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Security;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Spatie\Activitylog\Models\Activity;
@@ -28,7 +29,7 @@ class AuditLogController extends Controller
             ->when($request->boolean('cross'), fn ($query) => $query->where('is_cross_division', true))
             ->when($request->filled('user'), fn ($query) => $query->where('causer_id', $request->string('user')))
             ->latest()
-            ->paginate(25)
+            ->paginate(PerPage::resolve($request, 25))
             ->withQueryString();
 
         return view('security.audit.index', [

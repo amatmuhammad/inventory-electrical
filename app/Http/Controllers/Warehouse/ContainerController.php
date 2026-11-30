@@ -13,6 +13,7 @@ use App\Models\Container;
 use App\Models\ContainerItem;
 use App\Models\StockMutation;
 use App\Services\AuditLogger;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,7 @@ class ContainerController extends Controller
             ->search($request->string('q')->toString())
             ->status($request->string('status')->toString())
             ->latest('arrival_date')
-            ->paginate(10)
+            ->paginate(PerPage::resolve($request, 10))
             ->withQueryString();
 
         $stats = [
@@ -66,7 +67,7 @@ class ContainerController extends Controller
             ->with('status', "Kontainer {$container->container_number} berhasil ditambahkan.");
     }
 
-    public function show(Container $container): View
+    public function show(Request $request, Container $container): View
     {
         $container->load(['creator', 'verifier']);
 
@@ -74,7 +75,7 @@ class ContainerController extends Controller
             ->withCount('mutations')
             ->orderBy('rack_location')
             ->orderBy('sku_code')
-            ->paginate(20)
+            ->paginate(PerPage::resolve($request, 20))
             ->withQueryString();
 
         $mutations = StockMutation::query()
@@ -84,14 +85,18 @@ class ContainerController extends Controller
             ->limit(10)
             ->get();
 
-        $rackSummary = $items->getCollection()
+        $rackSummary = $container->items()
             ->whereNotNull('rack_location')
+            ->selectRaw('rack_location, COUNT(*) as items, SUM(quantity_current) as stock')
             ->groupBy('rack_location')
-            ->map(fn ($group) => [
-                'items' => $group->count(),
-                'stock' => (int) $group->sum('quantity_current'),
-            ])
-            ->sortKeys();
+            ->orderBy('rack_location')
+            ->get()
+            ->mapWithKeys(fn ($row): array => [
+                $row->rack_location => [
+                    'items' => (int) $row->items,
+                    'stock' => (int) $row->stock,
+                ],
+            ]);
 
         $stats = [
             'skus' => $container->items()->count(),

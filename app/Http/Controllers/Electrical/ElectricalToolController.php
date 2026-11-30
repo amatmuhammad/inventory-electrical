@@ -11,6 +11,7 @@ use App\Models\BorrowTransaction;
 use App\Models\ElectricalTool;
 use App\Services\AuditLogger;
 use App\Services\QrCodeService;
+use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ class ElectricalToolController extends Controller
             ->status($request->string('status')->toString())
             ->when($request->filled('category'), fn ($query) => $query->where('category', $request->string('category')))
             ->orderBy('tool_name')
-            ->paginate(12)
+            ->paginate(PerPage::resolve($request, 12))
             ->withQueryString();
 
         return view('electrical.tools.index', [
