@@ -145,9 +145,12 @@ return [
     */
 
     'passkeys' => [
-        'relying_party_id' => parse_url(config('app.url'), PHP_URL_HOST),
-        'allowed_origins' => [config('app.url')],
-        'timeout' => 60000,
+        'relying_party_id' => env('PASSKEYS_RELYING_PARTY_ID') ?: parse_url(config('app.url'), PHP_URL_HOST),
+        'allowed_origins' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) (env('PASSKEYS_ALLOWED_ORIGINS') ?: config('app.url'))),
+        ))),
+        'timeout' => (int) env('PASSKEYS_TIMEOUT', 60000),
     ],
 
     /*

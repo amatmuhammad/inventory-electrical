@@ -39,15 +39,37 @@ const clearMessage = (target) => {
     element?.classList.add('d-none');
 };
 
+const isLocalHost = () => ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+
+const unsupportedMessage = () => {
+    if (!window.isSecureContext && !isLocalHost()) {
+        return `Passkey hanya bisa diaktifkan melalui HTTPS. Buka aplikasi lewat https://${window.location.host} (bukan http://), atau gunakan http://localhost.`;
+    }
+
+    return 'Browser atau perangkat ini tidak mendukung passkey. Gunakan Chrome/Edge/Safari/Firefox versi terbaru, atau perangkat dengan Windows Hello/Touch ID.';
+};
+
 const friendlyError = (error) => {
     if (!error) {
         return 'Passkey gagal diproses. Silakan coba lagi.';
+    }
+
+    if (error.name === 'InvalidDomainError') {
+        return `Domain passkey tidak cocok dengan alamat aplikasi (${window.location.hostname}). Pastikan APP_URL atau PASSKEYS_ALLOWED_ORIGINS sesuai domain yang dibuka, dan akses memakai HTTPS/localhost.`;
+    }
+
+    if (error.name === 'NotSupportedError') {
+        return unsupportedMessage();
     }
 
     const message = String(error.message ?? error);
 
     if (/not allowed|timed out|cancel/i.test(message)) {
         return 'Permintaan passkey dibatalkan atau terlalu lama. Coba lagi.';
+    }
+
+    if (/Invalid domain|does not match the origin|relying party/i.test(message)) {
+        return `Domain passkey tidak cocok dengan alamat aplikasi (${window.location.hostname}). Pastikan APP_URL atau PASSKEYS_ALLOWED_ORIGINS sesuai domain yang dibuka, dan akses memakai HTTPS/localhost.`;
     }
 
     if (/already|exists/i.test(message)) {
@@ -59,10 +81,18 @@ const friendlyError = (error) => {
 
 document.addEventListener('DOMContentLoaded', () => {
     if (!Passkeys.isSupported()) {
-        document.querySelectorAll('[data-passkey-login], [data-passkey-register]').forEach((button) => {
+        const message = unsupportedMessage();
+
+        document.querySelectorAll('[data-passkey-login], [data-passkey-register], [data-passkey-authenticate]').forEach((button) => {
             button.disabled = true;
-            button.title = 'Perangkat atau browser ini tidak mendukung passkey.';
+            button.title = message;
         });
+
+        const errorBox = document.querySelector('#passkey-error');
+
+        if (errorBox) {
+            showMessage(errorBox, message, 'warning');
+        }
 
         return;
     }

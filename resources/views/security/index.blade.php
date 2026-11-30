@@ -141,7 +141,23 @@
                     <small class="text-secondary">Login tanpa password memakai biometrik / kunci perangkat</small>
                 </div>
                 <div class="card-body">
+                    @php
+                        $passkeyHost = request()->getHost();
+                        $passkeySecure = request()->isSecure() || in_array($passkeyHost, ['localhost', '127.0.0.1', '[::1]'], true);
+                    @endphp
+
                     <div id="passkey-error" class="alert alert-danger border-0 d-none"></div>
+
+                    @unless ($passkeySecure)
+                        <div class="alert alert-warning border-0">
+                            <i class="ti ti-alert-triangle me-1"></i>
+                            Passkey memerlukan koneksi aman. Buka aplikasi melalui <strong>HTTPS</strong> atau
+                            <strong>http://localhost</strong>, bukan alamat HTTP biasa.
+                            <div class="small mt-1">
+                                Domain WebAuthn saat ini: <code>{{ config('passkeys.relying_party_id') }}</code>
+                            </div>
+                        </div>
+                    @endunless
 
                     @if ($passkeys->isEmpty())
                         <x-ui.empty-state icon="fingerprint" title="Belum ada passkey"

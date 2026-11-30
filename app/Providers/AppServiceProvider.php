@@ -35,15 +35,56 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        Paginator::useBootstrapFive();
+        $this->configureLocalPasskeys();
 
+        Paginator::useBootstrapFive();
 
         Gate::before(function (User $user, string $ability): ?bool {
             return $user->hasRole(RoleEnum::SUPER_ADMIN->value) ? true : null;
         });
 
+        // Hanya Super Admin yang boleh mengatur hak akses pengguna lain.
+        Gate::define('permissions.manage', fn (User $user): bool => $user->isSuperAdmin());
+
         Event::listen(Failed::class, RecordFailedLogin::class);
         Event::listen(Login::class, RecordSuccessfulLogin::class);
         Event::listen(Logout::class, RecordLogout::class);
+    }
+
+    /**
+     * Saat development, samakan relying party passkey dengan host yang benar-benar
+     * dipakai (localhost, 127.0.0.1, atau domain *.test). Tanpa ini passkey gagal
+     * ketika aplikasi dibuka lewat virtual host Laragon padahal APP_URL berbeda.
+     */
+    private function configureLocalPasskeys(): void
+    {
+        if (! $this->app->environment('local') || $this->app->runningInConsole() || $this->app->runningUnitTests()) {
+            return;
+        }
+
+        if (! $this->app->bound('request')) {
+            return;
+        }
+
+        $request = $this->app->make('request');
+        $host = $request->getHost();
+
+        $isLocalHost = $host === 'localhost'
+            || $host === '127.0.0.1'
+            || str_ends_with($host, '.test')
+            || str_ends_with($host, '.local');
+
+        if (! $isLocalHost) {
+            return;
+        }
+
+        $origin = $request->getSchemeAndHttpHost();
+
+        config([
+            'fortify.passkeys.relying_party_id' => $host,
+            'fortify.passkeys.allowed_origins' => [$origin],
+            'passkeys.relying_party_id' => $host,
+            'passkeys.allowed_origins' => [$origin],
+        ]);
     }
 }
