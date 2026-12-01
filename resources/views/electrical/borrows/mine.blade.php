@@ -191,8 +191,9 @@
                                         placeholder="Kondisi fisik, kelengkapan, atau keterangan lain"></textarea>
                                 </div>
                                 <div>
-                                    <label for="return_photo" class="form-label">Foto Bukti (opsional)</label>
-                                    <input type="file" name="photo" id="return_photo" accept="image/*" capture="environment" class="form-control">
+                                    <label for="return_photo" class="form-label">Foto Bukti Pengembalian <span class="text-danger">*</span></label>
+                                    <input type="file" name="photo" id="return_photo" accept="image/*" capture="environment" class="form-control" required>
+                                    <div class="form-text">Wajib ambil foto kondisi alat saat dikembalikan. JPG, PNG, atau WEBP maksimal 4 MB.</div>
                                 </div>
                             </div>
                             <div class="modal-footer">

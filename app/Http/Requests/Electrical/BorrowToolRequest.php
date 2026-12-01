@@ -21,7 +21,7 @@ class BorrowToolRequest extends FormRequest
             'quantity' => ['required', 'integer', 'min:1', 'max:1000'],
             'purpose_location' => ['required', 'string', 'max:255'],
             'return_due_at' => ['required', 'date', 'after:now'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 
@@ -33,6 +33,7 @@ class BorrowToolRequest extends FormRequest
         return [
             'purpose_location.required' => 'Lokasi proyek / keperluan wajib diisi.',
             'return_due_at.after' => 'Waktu pengembalian harus setelah waktu sekarang.',
+            'photo.required' => 'Foto alat saat dipinjam wajib diunggah.',
             'photo.image' => 'Foto alat harus berupa gambar.',
             'photo.mimes' => 'Foto alat harus berformat JPG, PNG, atau WEBP.',
             'photo.max' => 'Ukuran foto alat maksimal 4 MB.',

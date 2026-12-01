@@ -49,6 +49,7 @@ class PhaseThreeElectricalTest extends TestCase
 
     public function test_tool_can_be_borrowed_and_stock_cannot_go_negative(): void
     {
+        Storage::fake('public');
         $user = $this->userWithRole('teknisi');
         $tool = $this->tool(total: 5);
 
@@ -57,6 +58,7 @@ class PhaseThreeElectricalTest extends TestCase
             'quantity' => 2,
             'purpose_location' => 'Panel LVMDP Gedung B',
             'return_due_at' => now()->addDay()->toDateTimeString(),
+            'photo' => UploadedFile::fake()->image('alat.jpg'),
         ])->assertRedirect(route('electrical.borrows.mine'));
 
         $this->assertSame(3, $tool->fresh()->available_stock);
@@ -73,9 +75,26 @@ class PhaseThreeElectricalTest extends TestCase
             'quantity' => 99,
             'purpose_location' => 'Panel LVMDP Gedung B',
             'return_due_at' => now()->addDay()->toDateTimeString(),
+            'photo' => UploadedFile::fake()->image('alat.jpg'),
         ])->assertSessionHasErrors('quantity');
 
         $this->assertSame(3, $tool->fresh()->available_stock);
+    }
+
+    public function test_borrow_photo_is_required(): void
+    {
+        Storage::fake('public');
+        $user = $this->userWithRole('teknisi');
+        $tool = $this->tool(total: 2);
+
+        $this->actingAs($user)->post(route('electrical.borrows.store'), [
+            'tool_id' => $tool->id,
+            'quantity' => 1,
+            'purpose_location' => 'Panel LVMDP Gedung B',
+            'return_due_at' => now()->addDay()->toDateTimeString(),
+        ])->assertSessionHasErrors('photo');
+
+        $this->assertSame(2, $tool->fresh()->available_stock);
     }
 
     public function test_borrow_photo_is_stored_with_the_transaction(): void
@@ -100,6 +119,7 @@ class PhaseThreeElectricalTest extends TestCase
 
     public function test_return_restores_stock_only_for_good_condition(): void
     {
+        Storage::fake('public');
         $user = $this->userWithRole('teknisi');
         $tool = $this->tool(total: 5, available: 3);
 
@@ -108,21 +128,39 @@ class PhaseThreeElectricalTest extends TestCase
         $this->actingAs($user)->post(route('electrical.borrows.return', $good), [
             'condition' => 'GOOD',
             'notes' => 'Kembali lengkap',
+            'photo' => UploadedFile::fake()->image('kembali.jpg'),
         ])->assertRedirect(route('electrical.borrows.mine'));
 
         $this->assertSame(5, $tool->fresh()->available_stock);
         $this->assertSame(BorrowStatusEnum::RETURNED, $good->fresh()->status);
         $this->assertSame('GOOD', $good->fresh()->return_condition?->value);
+        $this->assertNotNull($good->fresh()->return_photo_path);
+        Storage::disk('public')->assertExists($good->fresh()->return_photo_path);
 
         $tool->forceFill(['available_stock' => 4])->save();
         $damaged = $this->borrow($user, $tool, now()->addDay(), 1);
 
         $this->actingAs($user)->post(route('electrical.borrows.return', $damaged), [
             'condition' => 'DAMAGED',
+            'photo' => UploadedFile::fake()->image('rusak.jpg'),
         ])->assertRedirect(route('electrical.borrows.mine'));
 
         $this->assertSame(4, $tool->fresh()->available_stock);
         $this->assertSame('DAMAGED', $damaged->fresh()->return_condition?->value);
+    }
+
+    public function test_return_photo_is_required(): void
+    {
+        Storage::fake('public');
+        $user = $this->userWithRole('teknisi');
+        $tool = $this->tool(total: 5, available: 4);
+        $borrow = $this->borrow($user, $tool, now()->addDay(), 1);
+
+        $this->actingAs($user)->post(route('electrical.borrows.return', $borrow), [
+            'condition' => 'GOOD',
+        ])->assertSessionHasErrors('photo');
+
+        $this->assertSame(BorrowStatusEnum::BORROWED, $borrow->fresh()->status);
     }
 
     public function test_borrow_due_date_can_be_extended_and_resets_reminders(): void

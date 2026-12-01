@@ -213,10 +213,10 @@
                                     <x-ui.input name="purpose_location" label="Lokasi Proyek / Keperluan"
                                         placeholder="Contoh: Panel LVMDP Gedung B" required />
                                     <div>
-                                        <label for="borrow_photo" class="form-label">Foto Alat Saat Dipinjam (opsional)</label>
+                                        <label for="borrow_photo" class="form-label">Foto Alat Saat Dipinjam <span class="text-danger">*</span></label>
                                         <input type="file" name="photo" id="borrow_photo" class="form-control"
-                                            accept="image/*" capture="environment">
-                                        <div class="form-text">Ambil foto kondisi alat sebelum dibawa. JPG, PNG, atau WEBP maksimal 4 MB.</div>
+                                            accept="image/*" capture="environment" required>
+                                        <div class="form-text">Wajib ambil foto kondisi alat sebelum dibawa. JPG, PNG, atau WEBP maksimal 4 MB.</div>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
