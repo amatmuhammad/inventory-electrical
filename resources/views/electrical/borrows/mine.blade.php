@@ -186,9 +186,9 @@
                                     @endforeach
                                 </div>
                                 <div class="mb-3">
-                                    <label for="return_notes" class="form-label">Catatan</label>
-                                    <textarea name="notes" id="return_notes" rows="2" class="form-control"
-                                        placeholder="Kondisi fisik, kelengkapan, atau keterangan lain"></textarea>
+                                    <label for="return_notes" class="form-label">Catatan <span class="text-danger">*</span></label>
+                                    <textarea name="notes" id="return_notes" rows="2" class="form-control" required
+                                        placeholder="Wajib isi kondisi fisik, kelengkapan, atau keterangan lain"></textarea>
                                 </div>
                                 <div>
                                     <label for="return_photo" class="form-label">Foto Bukti Pengembalian <span class="text-danger">*</span></label>

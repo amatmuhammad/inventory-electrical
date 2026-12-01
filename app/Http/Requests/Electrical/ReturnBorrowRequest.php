@@ -20,7 +20,7 @@ class ReturnBorrowRequest extends FormRequest
     {
         return [
             'condition' => ['required', Rule::enum(ReturnConditionEnum::class)],
-            'notes' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['required', 'string', 'max:1000'],
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
@@ -31,6 +31,8 @@ class ReturnBorrowRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'notes.required' => 'Catatan kondisi alat wajib diisi.',
+            'notes.max' => 'Catatan kondisi alat maksimal 1000 karakter.',
             'photo.required' => 'Foto bukti pengembalian wajib diunggah.',
             'photo.image' => 'Foto bukti harus berupa gambar.',
             'photo.mimes' => 'Foto bukti harus berformat JPG, PNG, atau WEBP.',

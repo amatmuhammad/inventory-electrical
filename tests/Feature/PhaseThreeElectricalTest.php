@@ -142,6 +142,7 @@ class PhaseThreeElectricalTest extends TestCase
 
         $this->actingAs($user)->post(route('electrical.borrows.return', $damaged), [
             'condition' => 'DAMAGED',
+            'notes' => 'Kabel rusak',
             'photo' => UploadedFile::fake()->image('rusak.jpg'),
         ])->assertRedirect(route('electrical.borrows.mine'));
 
@@ -158,7 +159,23 @@ class PhaseThreeElectricalTest extends TestCase
 
         $this->actingAs($user)->post(route('electrical.borrows.return', $borrow), [
             'condition' => 'GOOD',
+            'notes' => 'Kembali lengkap',
         ])->assertSessionHasErrors('photo');
+
+        $this->assertSame(BorrowStatusEnum::BORROWED, $borrow->fresh()->status);
+    }
+
+    public function test_return_notes_is_required(): void
+    {
+        Storage::fake('public');
+        $user = $this->userWithRole('teknisi');
+        $tool = $this->tool(total: 5, available: 4);
+        $borrow = $this->borrow($user, $tool, now()->addDay(), 1);
+
+        $this->actingAs($user)->post(route('electrical.borrows.return', $borrow), [
+            'condition' => 'GOOD',
+            'photo' => UploadedFile::fake()->image('kembali.jpg'),
+        ])->assertSessionHasErrors('notes');
 
         $this->assertSame(BorrowStatusEnum::BORROWED, $borrow->fresh()->status);
     }
