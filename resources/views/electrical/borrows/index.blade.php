@@ -119,6 +119,15 @@
                                 </span>
                             </div>
                         </div>
+
+                        @if ($borrow->borrowPhotoUrl())
+                            <a href="{{ $borrow->borrowPhotoUrl() }}" target="_blank" rel="noopener"
+                                class="d-inline-flex align-items-center gap-2 small text-decoration-none mt-3">
+                                <img src="{{ $borrow->borrowPhotoUrl() }}" alt="Foto alat {{ $borrow->tool?->tool_name }}"
+                                    class="rounded-2 border" style="width:48px;height:48px;object-fit:cover">
+                                <span>Lihat foto saat dipinjam</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>

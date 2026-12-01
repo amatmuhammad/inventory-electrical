@@ -1,6 +1,3 @@
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
-
 function formatCountdown(diffSeconds) {
     const overdue = diffSeconds < 0;
     const seconds = Math.abs(diffSeconds);
@@ -40,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(tickCountdowns, 1000);
 
     restoreScrollPosition();
-    initRealtimeNotifications();
+    initNotificationPolling();
+    initPushNotifications();
 });
 
 /* --------------------------------------------------------------------------
@@ -93,116 +91,424 @@ window.addEventListener('pagehide', rememberScrollPosition);
 window.addEventListener('beforeunload', rememberScrollPosition);
 
 /* --------------------------------------------------------------------------
-   Notifikasi realtime melalui Laravel Reverb + Laravel Echo.
-   Badge dan daftar notifikasi diperbarui tanpa reload halaman.
+   Notifikasi in-app melalui polling ringan.
+   - 10 detik saat tab terlihat, 60 detik saat tab disembunyikan.
+   - Cek langsung ketika tab kembali fokus/terlihat.
+   - Backoff eksponensial jika permintaan gagal.
    -------------------------------------------------------------------------- */
-const seenNotificationIds = new Set();
-const notificationIcons = {
+const NOTIFICATION_ICONS = {
     danger: 'alert-triangle',
     warning: 'clock-exclamation',
     success: 'circle-check',
     info: 'bell',
 };
+const NOTIFICATION_LEVELS = ['danger', 'warning', 'success', 'info'];
+const NOTIFICATION_POLL_VISIBLE_MS = 10000;
+const NOTIFICATION_POLL_HIDDEN_MS = 60000;
 
-function initRealtimeNotifications() {
-    const userId = document.body.dataset.userId;
+let notificationPollTimer = null;
+let notificationPollInFlight = false;
+let notificationPollBackoff = 0;
+let notificationPollSignature = null;
 
-    if (!userId || !import.meta.env.VITE_REVERB_APP_KEY) {
+function notificationConfig() {
+    const data = document.body.dataset;
+
+    return {
+        pollUrl: data.notificationsPollUrl || '',
+        pushSubscribeUrl: data.pushSubscribeUrl || '',
+        pushUnsubscribeUrl: data.pushUnsubscribeUrl || '',
+        serviceWorkerUrl: data.serviceWorkerUrl || '',
+        vapidPublicKey: data.vapidPublicKey || '',
+    };
+}
+
+function initNotificationPolling() {
+    if (!notificationConfig().pollUrl) {
         return;
     }
 
-    const scheme = import.meta.env.VITE_REVERB_SCHEME ?? 'https';
-    const port = import.meta.env.VITE_REVERB_PORT ?? (scheme === 'https' ? 443 : 80);
+    scheduleNotificationPoll(NOTIFICATION_POLL_VISIBLE_MS);
 
-    window.Pusher = Pusher;
-    window.Echo = new Echo({
-        broadcaster: 'reverb',
-        key: import.meta.env.VITE_REVERB_APP_KEY,
-        wsHost: import.meta.env.VITE_REVERB_HOST,
-        wsPort: port,
-        wssPort: port,
-        forceTLS: scheme === 'https',
-        enabledTransports: ['ws', 'wss'],
+    document.addEventListener('visibilitychange', () => {
+        scheduleNotificationPoll(document.hidden ? NOTIFICATION_POLL_HIDDEN_MS : 0);
     });
 
-    window.Echo.private(`App.Models.User.${userId}`)
-        .notification((notification) => handleRealtimeNotification(notification));
+    window.addEventListener('focus', () => {
+        if (!document.hidden) {
+            scheduleNotificationPoll(0);
+        }
+    });
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data?.type === 'e-inventory:notification') {
+                scheduleNotificationPoll(0);
+            }
+        });
+    }
 }
 
-function handleRealtimeNotification(notification) {
-    const id = notification?.id ? String(notification.id) : null;
+function currentNotificationPollDelay() {
+    const base = document.hidden ? NOTIFICATION_POLL_HIDDEN_MS : NOTIFICATION_POLL_VISIBLE_MS;
 
-    if (id) {
-        if (seenNotificationIds.has(id)) {
+    if (notificationPollBackoff === 0) {
+        return base;
+    }
+
+    return Math.min(base * (2 ** notificationPollBackoff), NOTIFICATION_POLL_HIDDEN_MS * 4);
+}
+
+function scheduleNotificationPoll(delay = currentNotificationPollDelay()) {
+    window.clearTimeout(notificationPollTimer);
+
+    notificationPollTimer = window.setTimeout(async () => {
+        await pollNotifications();
+        scheduleNotificationPoll();
+    }, Math.max(0, delay));
+}
+
+async function pollNotifications() {
+    if (document.hidden || notificationPollInFlight) {
+        return;
+    }
+
+    const { pollUrl } = notificationConfig();
+
+    if (!pollUrl) {
+        return;
+    }
+
+    notificationPollInFlight = true;
+
+    try {
+        const response = await fetch(pollUrl, {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        if (response.status === 401) {
+            notificationPollBackoff = 4;
             return;
         }
 
-        seenNotificationIds.add(id);
-    }
+        if (!response.ok) {
+            throw new Error(`Polling notifikasi gagal (${response.status}).`);
+        }
 
-    incrementNotificationCount();
-    prependRealtimeNotification(notification?.data ?? {});
+        if (!(response.headers.get('content-type') || '').includes('application/json')) {
+            return;
+        }
+
+        applyNotificationState(await response.json());
+        notificationPollBackoff = 0;
+    } catch (error) {
+        notificationPollBackoff = Math.min(notificationPollBackoff + 1, 4);
+    } finally {
+        notificationPollInFlight = false;
+    }
 }
 
-function incrementNotificationCount() {
+function applyNotificationState(data) {
+    const unreadCount = Number.parseInt(data?.unread_count ?? 0, 10) || 0;
+    const notifications = Array.isArray(data?.notifications) ? data.notifications : [];
+
+    updateNotificationBadge(unreadCount);
+
+    const signature = JSON.stringify([
+        unreadCount,
+        notifications.map((notification) => [
+            notification.id,
+            notification.read,
+            notification.title,
+            notification.message,
+            notification.created_at,
+        ]),
+    ]);
+
+    if (signature === notificationPollSignature) {
+        return;
+    }
+
+    notificationPollSignature = signature;
+    renderNotificationList(notifications);
+}
+
+function updateNotificationBadge(count) {
     const badge = document.getElementById('notificationBadge');
-    const current = Number.parseInt(badge?.dataset.count ?? '0', 10) || 0;
-    const next = current + 1;
 
     if (badge) {
-        badge.dataset.count = String(next);
-        badge.textContent = next > 9 ? '9+' : String(next);
-        badge.classList.remove('d-none');
+        badge.dataset.count = String(count);
+        badge.textContent = count > 0 ? (count > 9 ? '9+' : String(count)) : '';
+        badge.classList.toggle('d-none', count === 0);
     }
 
     const label = document.getElementById('notificationUnreadCount');
 
     if (label) {
-        label.textContent = String(next);
+        label.textContent = String(count);
     }
 
-    document.getElementById('notificationActions')?.classList.remove('d-none');
+    document.getElementById('notificationActions')?.classList.toggle('d-none', count === 0);
+
+    if ('setAppBadge' in navigator) {
+        if (count > 0) {
+            navigator.setAppBadge(count).catch(() => {});
+        } else if ('clearAppBadge' in navigator) {
+            navigator.clearAppBadge().catch(() => {});
+        }
+    }
 }
 
-function prependRealtimeNotification(data) {
+function renderNotificationList(notifications) {
     const list = document.getElementById('notificationList');
 
     if (!list) {
         return;
     }
 
-    list.querySelector('#notificationEmpty')?.remove();
-    list.prepend(createNotificationItem(data));
+    list.replaceChildren();
 
-    const items = list.querySelectorAll('[data-notification-item]');
+    if (notifications.length === 0) {
+        const empty = document.createElement('div');
+        empty.id = 'notificationEmpty';
+        empty.className = 'p-5 text-center text-secondary';
+        empty.innerHTML = '<i class="ti ti-bell-off fs-1 d-block mb-2"></i><p class="mb-0 small">Belum ada notifikasi.</p>';
+        list.append(empty);
 
-    if (items.length > 8) {
-        items[items.length - 1].remove();
+        return;
     }
+
+    notifications.forEach((notification) => {
+        list.append(createNotificationItem(notification));
+    });
 }
 
-function createNotificationItem(data) {
-    const level = ['danger', 'warning', 'success', 'info'].includes(data.level) ? data.level : 'info';
-    const item = document.createElement('div');
+function createNotificationItem(notification) {
+    const level = NOTIFICATION_LEVELS.includes(notification?.level) ? notification.level : 'info';
+    const url = typeof notification?.url === 'string' ? notification.url : '';
+    const item = document.createElement(url ? 'a' : 'div');
 
-    item.className = 'list-group-item p-4 border-bottom bg-primary-subtle bg-opacity-10';
+    item.className = [
+        'list-group-item',
+        'list-group-item-action',
+        'p-4',
+        'border-bottom',
+        'text-reset',
+        'text-decoration-none',
+        notification?.read ? '' : 'bg-primary-subtle bg-opacity-10',
+    ].filter(Boolean).join(' ');
     item.dataset.notificationItem = '';
-    item.innerHTML = `
-        <div class="d-flex gap-3">
-            <span class="ei-stat-icon" style="width:36px;height:36px;font-size:1rem">
-                <i class="ti ti-${notificationIcons[level]}"></i>
-            </span>
-            <div class="flex-grow-1">
-                <div class="fw-semibold small" data-notification-title></div>
-                <p class="mb-1 text-secondary small" data-notification-message></p>
-                <small class="text-muted" data-notification-time>Baru saja</small>
-            </div>
-        </div>`;
 
-    item.querySelector('.ei-stat-icon').dataset.tone = level === 'info' ? 'teal' : level;
-    item.querySelector('[data-notification-title]').textContent = data.title ?? 'Notifikasi';
-    item.querySelector('[data-notification-message]').textContent = data.message ?? '';
+    if (url) {
+        item.href = url;
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'd-flex gap-3';
+
+    const icon = document.createElement('span');
+    icon.className = 'ei-stat-icon';
+    icon.dataset.tone = level === 'info' ? 'teal' : level;
+    icon.style.cssText = 'width:36px;height:36px;font-size:1rem';
+    icon.innerHTML = `<i class="ti ti-${NOTIFICATION_ICONS[level]}"></i>`;
+
+    const content = document.createElement('div');
+    content.className = 'flex-grow-1';
+
+    const title = document.createElement('div');
+    title.className = 'fw-semibold small';
+    title.textContent = notification?.title || 'Notifikasi';
+
+    const message = document.createElement('p');
+    message.className = 'mb-1 text-secondary small';
+    message.textContent = notification?.message || '';
+
+    const time = document.createElement('small');
+    time.className = 'text-muted';
+    time.textContent = notification?.created_at || 'Baru saja';
+
+    content.append(title, message, time);
+    wrapper.append(icon, content);
+    item.append(wrapper);
 
     return item;
 }
 
+/* --------------------------------------------------------------------------
+   Web Push: notifikasi browser tetap tampil saat aplikasi ditutup.
+   Polling di atas tetap dipakai untuk memperbarui badge dan daftar in-app.
+   -------------------------------------------------------------------------- */
+function initPushNotifications() {
+    const button = document.getElementById('enablePushButton');
+    const status = document.getElementById('pushNotificationStatus');
+    const config = notificationConfig();
+
+    if (!button || !status || !config.pushSubscribeUrl) {
+        return;
+    }
+
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        button.classList.add('d-none');
+        status.textContent = 'Browser ini belum mendukung notifikasi push.';
+        return;
+    }
+
+    let registration = null;
+    let subscription = null;
+    let lastError = '';
+
+    button.disabled = true;
+    status.textContent = 'Memeriksa dukungan notifikasi browser...';
+
+    const updateUi = () => {
+        if (Notification.permission === 'denied') {
+            button.disabled = true;
+            button.className = 'btn btn-white border btn-sm w-100';
+            button.innerHTML = '<i class="ti ti-bell-off me-1"></i> Notifikasi Diblokir';
+            status.textContent = 'Izin notifikasi diblokir. Aktifkan kembali dari pengaturan situs di browser.';
+            return;
+        }
+
+        const active = Notification.permission === 'granted' && Boolean(subscription);
+
+        button.disabled = false;
+        button.className = active
+            ? 'btn btn-white border btn-sm w-100'
+            : 'btn btn-primary btn-sm w-100';
+        button.innerHTML = active
+            ? '<i class="ti ti-bell-off me-1"></i> Matikan Notifikasi Browser'
+            : '<i class="ti ti-bell-plus me-1"></i> Aktifkan Notifikasi Browser';
+        status.textContent = lastError || (active
+            ? 'Aktif di perangkat ini. Notifikasi tetap muncul saat aplikasi ditutup.'
+            : 'Aktifkan agar notifikasi tetap muncul saat aplikasi ditutup.');
+        lastError = '';
+    };
+
+    const saveSubscription = async (target) => {
+        const json = target.toJSON ? target.toJSON() : {};
+        const response = await fetch(config.pushSubscribeUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+                endpoint: target.endpoint,
+                keys: {
+                    p256dh: json.keys?.p256dh || '',
+                    auth: json.keys?.auth || '',
+                },
+                content_encoding: json.contentEncoding || 'aes128gcm',
+            }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Gagal menyimpan langganan push (${response.status}).`);
+        }
+    };
+
+    const removeSubscription = async (endpoint) => {
+        const response = await fetch(config.pushUnsubscribeUrl, {
+            method: 'DELETE',
+            credentials: 'same-origin',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ endpoint }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Gagal menghapus langganan push (${response.status}).`);
+        }
+    };
+
+    const load = async () => {
+        try {
+            registration = await navigator.serviceWorker.register(config.serviceWorkerUrl);
+            subscription = await registration.pushManager.getSubscription();
+
+            if (subscription && Notification.permission === 'granted') {
+                await saveSubscription(subscription).catch(() => {});
+            }
+
+            updateUi();
+        } catch (error) {
+            button.disabled = true;
+            button.className = 'btn btn-white border btn-sm w-100';
+            button.innerHTML = '<i class="ti ti-alert-triangle me-1"></i> Notifikasi Tidak Tersedia';
+            status.textContent = 'Notifikasi browser tidak dapat disiapkan. Pastikan situs diakses melalui HTTPS.';
+        }
+    };
+
+    button.addEventListener('click', async () => {
+        button.disabled = true;
+
+        try {
+            if (subscription) {
+                const endpoint = subscription.endpoint;
+                await subscription.unsubscribe();
+                subscription = null;
+                await removeSubscription(endpoint);
+            } else {
+                if (!config.vapidPublicKey) {
+                    throw new Error('VAPID public key belum dikonfigurasi.');
+                }
+
+                const permission = await Notification.requestPermission();
+
+                if (permission !== 'granted') {
+                    updateUi();
+                    return;
+                }
+
+                registration = registration || await navigator.serviceWorker.register(config.serviceWorkerUrl);
+                await navigator.serviceWorker.ready;
+
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey: urlBase64ToUint8Array(config.vapidPublicKey),
+                });
+
+                await saveSubscription(subscription);
+            }
+        } catch (error) {
+            console.error(error);
+            lastError = 'Gagal mengubah notifikasi browser. Silakan coba lagi.';
+        } finally {
+            updateUi();
+        }
+    });
+
+    load();
+}
+
+function csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding)
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+
+    for (let index = 0; index < rawData.length; index += 1) {
+        outputArray[index] = rawData.charCodeAt(index);
+    }
+
+    return outputArray;
+}

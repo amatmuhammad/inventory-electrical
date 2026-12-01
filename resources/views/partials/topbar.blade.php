@@ -179,7 +179,8 @@
                         default => 'bell',
                     };
                 @endphp
-                <div class="list-group-item p-4 border-bottom {{ $notification->read_at ? '' : 'bg-primary-subtle bg-opacity-10' }}"
+                <a href="{{ $data['url'] ?? '#' }}"
+                    class="list-group-item list-group-item-action p-4 border-bottom text-reset text-decoration-none {{ $notification->read_at ? '' : 'bg-primary-subtle bg-opacity-10' }}"
                     data-notification-item>
                     <div class="d-flex gap-3">
                         <span class="ei-stat-icon" data-tone="{{ $level === 'info' ? 'teal' : $level }}" style="width:36px;height:36px;font-size:1rem">
@@ -191,13 +192,30 @@
                             <small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
                         </div>
                     </div>
-                </div>
+                </a>
             @empty
                 <div id="notificationEmpty" class="p-5 text-center text-secondary">
                     <i class="ti ti-bell-off fs-1 d-block mb-2"></i>
                     <p class="mb-0 small">Belum ada notifikasi.</p>
                 </div>
             @endforelse
+        </div>
+
+        <div id="pushNotificationPanel" class="p-4 border-top">
+            <div class="d-flex gap-3 align-items-start">
+                <span class="ei-stat-icon flex-shrink-0" data-tone="info" style="width:36px;height:36px;font-size:1rem">
+                    <i class="ti ti-device-mobile-message"></i>
+                </span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-semibold small">Notifikasi Browser</div>
+                    <p id="pushNotificationStatus" class="mb-2 text-secondary small" aria-live="polite">
+                        Aktifkan agar notifikasi tetap muncul saat aplikasi ditutup.
+                    </p>
+                    <button type="button" id="enablePushButton" class="btn btn-primary btn-sm w-100">
+                        <i class="ti ti-bell-plus me-1"></i> Aktifkan Notifikasi Browser
+                    </button>
+                </div>
+            </div>
         </div>
 
         <div id="notificationActions" class="p-4 border-top {{ $unreadCount > 0 ? '' : 'd-none' }}">

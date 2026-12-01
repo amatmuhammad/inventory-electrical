@@ -8,6 +8,7 @@ use App\Models\BorrowTransaction;
 use App\Models\ElectricalTool;
 use App\Models\User;
 use App\Services\AuditLogger;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -54,6 +55,11 @@ class BorrowToolAction
                 ]);
             }
 
+            $photo = $data['photo'] ?? null;
+            $borrowPhotoPath = $photo instanceof UploadedFile
+                ? $photo->store('borrows', 'public')
+                : null;
+
             $tool->decrement('available_stock', $quantity);
 
             $borrow = BorrowTransaction::create([
@@ -64,6 +70,7 @@ class BorrowToolAction
                 'borrowed_at' => now(),
                 'return_due_at' => $dueAt,
                 'status' => BorrowStatusEnum::BORROWED,
+                'borrow_photo_path' => $borrowPhotoPath,
             ]);
 
             app(AuditLogger::class)->record(

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class BorrowTransaction extends Model
 {
@@ -27,6 +28,7 @@ class BorrowTransaction extends Model
         'returned_at',
         'status',
         'return_condition',
+        'borrow_photo_path',
         'return_photo_path',
         'return_notes',
         'returned_to',
@@ -150,6 +152,20 @@ class BorrowTransaction extends Model
         }
 
         return ($overdue ? 'Terlambat ' : 'Sisa ').implode(' ', $parts);
+    }
+
+    public function borrowPhotoUrl(): ?string
+    {
+        return $this->borrow_photo_path
+            ? Storage::disk('public')->url($this->borrow_photo_path)
+            : null;
+    }
+
+    public function returnPhotoUrl(): ?string
+    {
+        return $this->return_photo_path
+            ? Storage::disk('public')->url($this->return_photo_path)
+            : null;
     }
 
     public function dueAtIso(): string

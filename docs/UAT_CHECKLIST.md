@@ -38,6 +38,8 @@ status **Lulus / Gagal** dan catatan. Bug yang ditemukan dicatat pada issue repo
 | C5 | Overdue menandai status dan mengirim eskalasi ke Kadiv | Kadiv Elektrikal |  |
 | C6 | Perpanjangan dan pengembalian alat | Teknisi |  |
 | C7 | Halaman transparansi peminjam menampilkan data sesuai | Semua |  |
+| C8 | Foto alat saat meminjam tersimpan dan bisa dilihat | Teknisi |  |
+| C9 | Web Push muncul saat tab ditutup dan badge in-app ter-update tanpa reload | Semua |  |
 
 ## D. Monitoring & Laporan
 
@@ -53,7 +55,7 @@ status **Lulus / Gagal** dan catatan. Bug yang ditemukan dicatat pada issue repo
 
 | Total skenario | Lulus | Gagal | Diterima dengan catatan |
 | --- | --- | --- | --- |
-| 26 |  |  |  |
+| 28 |  |  |  |
 
 Disetujui oleh:
 

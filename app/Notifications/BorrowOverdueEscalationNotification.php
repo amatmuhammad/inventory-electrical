@@ -4,15 +4,17 @@ namespace App\Notifications;
 
 use App\Models\BorrowTransaction;
 use App\Notifications\Channels\WhatsAppChannel;
+use App\Notifications\Concerns\SendsWebPush;
 use App\Notifications\Messages\WhatsAppMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use NotificationChannels\WebPush\WebPushChannel;
 
 class BorrowOverdueEscalationNotification extends Notification implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SendsWebPush;
 
     public function __construct(public BorrowTransaction $borrow)
     {
@@ -26,7 +28,7 @@ class BorrowOverdueEscalationNotification extends Notification implements Should
     {
         return array_values(array_filter([
             'database',
-            'broadcast',
+            WebPushChannel::class,
             'mail',
             WhatsAppChannel::availableFor($notifiable) ? WhatsAppChannel::class : null,
         ]));

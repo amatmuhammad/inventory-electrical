@@ -70,6 +70,15 @@
                             </div>
                         </div>
 
+                        @if ($borrow->borrowPhotoUrl())
+                            <a href="{{ $borrow->borrowPhotoUrl() }}" target="_blank" rel="noopener"
+                                class="d-inline-flex align-items-center gap-2 small text-decoration-none mb-3">
+                                <img src="{{ $borrow->borrowPhotoUrl() }}" alt="Foto alat {{ $borrow->tool?->tool_name }}"
+                                    class="rounded-2 border" style="width:56px;height:56px;object-fit:cover">
+                                <span>Lihat foto saat dipinjam</span>
+                            </a>
+                        @endif
+
                         <div class="d-flex flex-wrap gap-2">
                             @can('borrow.return')
                                 <button type="button" class="btn btn-success" data-bs-toggle="modal"
@@ -183,7 +192,7 @@
                                 </div>
                                 <div>
                                     <label for="return_photo" class="form-label">Foto Bukti (opsional)</label>
-                                    <input type="file" name="photo" id="return_photo" accept="image/*" class="form-control">
+                                    <input type="file" name="photo" id="return_photo" accept="image/*" capture="environment" class="form-control">
                                 </div>
                             </div>
                             <div class="modal-footer">

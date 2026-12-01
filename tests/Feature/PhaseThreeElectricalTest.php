@@ -8,7 +8,9 @@ use App\Models\ElectricalTool;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -74,6 +76,26 @@ class PhaseThreeElectricalTest extends TestCase
         ])->assertSessionHasErrors('quantity');
 
         $this->assertSame(3, $tool->fresh()->available_stock);
+    }
+
+    public function test_borrow_photo_is_stored_with_the_transaction(): void
+    {
+        Storage::fake('public');
+        $user = $this->userWithRole('teknisi');
+        $tool = $this->tool(total: 2);
+
+        $this->actingAs($user)->post(route('electrical.borrows.store'), [
+            'tool_id' => $tool->id,
+            'quantity' => 1,
+            'purpose_location' => 'Panel LVMDP Gedung B',
+            'return_due_at' => now()->addDay()->toDateTimeString(),
+            'photo' => UploadedFile::fake()->image('alat.jpg'),
+        ])->assertRedirect(route('electrical.borrows.mine'));
+
+        $borrow = BorrowTransaction::query()->firstOrFail();
+
+        $this->assertNotNull($borrow->borrow_photo_path);
+        Storage::disk('public')->assertExists($borrow->borrow_photo_path);
     }
 
     public function test_return_restores_stock_only_for_good_condition(): void

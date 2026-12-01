@@ -195,7 +195,7 @@
                 <div class="modal fade" id="borrowToolModal" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
-                            <form method="POST" action="{{ route('electrical.borrows.store') }}">
+                            <form method="POST" action="{{ route('electrical.borrows.store') }}" enctype="multipart/form-data">
                                 @csrf
                                 <input type="hidden" name="tool_id" value="{{ $tool->id }}">
                                 <div class="modal-header">
@@ -212,6 +212,12 @@
                                         value="{{ old('return_due_at', now()->addDay()->format('Y-m-d\TH:i')) }}" required />
                                     <x-ui.input name="purpose_location" label="Lokasi Proyek / Keperluan"
                                         placeholder="Contoh: Panel LVMDP Gedung B" required />
+                                    <div>
+                                        <label for="borrow_photo" class="form-label">Foto Alat Saat Dipinjam (opsional)</label>
+                                        <input type="file" name="photo" id="borrow_photo" class="form-control"
+                                            accept="image/*" capture="environment">
+                                        <div class="form-text">Ambil foto kondisi alat sebelum dibawa. JPG, PNG, atau WEBP maksimal 4 MB.</div>
+                                    </div>
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-white border" data-bs-dismiss="modal">Batal</button>

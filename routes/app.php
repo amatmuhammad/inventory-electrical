@@ -5,6 +5,7 @@ use App\Http\Controllers\DivisionScopeController;
 use App\Http\Controllers\Electrical\BorrowController;
 use App\Http\Controllers\Electrical\ElectricalToolController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Security\AuditLogController;
 use App\Http\Controllers\Security\PermissionController;
@@ -21,7 +22,19 @@ Route::middleware('auth')->group(function (): void {
 
     Route::post('division-scope', [DivisionScopeController::class, 'update'])->name('division-scope.update');
 
+    Route::get('notifications/poll', [NotificationController::class, 'poll'])
+        ->middleware('throttle:60,1')
+        ->name('notifications.poll');
+
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+
+    Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:20,1')
+        ->name('push-subscriptions.store');
+
+    Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:20,1')
+        ->name('push-subscriptions.destroy');
 
     Route::get('reports', [ReportController::class, 'index'])
         ->middleware('permission:reports.export')

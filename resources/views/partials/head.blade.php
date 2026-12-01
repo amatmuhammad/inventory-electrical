@@ -26,6 +26,9 @@
 <meta name="msapplication-TileColor" content="#ffffff" />
 <meta name="msapplication-TileImage" content="{{ asset('assets/images/favicon/ms-icon-144x144.png') }}" />
 <meta name="theme-color" content="#ffffff" />
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="{{ config('dasher.brand.name') }}" />
 
 <!-- Color modes (harus sebelum CSS supaya tidak berkedip) -->
 <script src="{{ asset('assets/js/vendors/color-modes.js') }}"></script>

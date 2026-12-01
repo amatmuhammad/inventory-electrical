@@ -17,7 +17,7 @@ git clone https://github.com/amatmuhammad/inventory-electrical.git /var/www/inve
 cd /var/www/inventory-electrical
 
 cp .env.production.example .env
-# isi DB_*, APP_KEY, APP_URL, MAIL_*, WHATSAPP_*, REVERB_*, VITE_REVERB_*, TRUSTED_PROXIES
+# isi DB_*, APP_KEY, APP_URL, MAIL_*, WHATSAPP_*, VAPID_*, TRUSTED_PROXIES
 php artisan key:generate
 
 composer install --no-dev --optimize-autoloader
@@ -72,56 +72,56 @@ sudo supervisorctl status inventory-worker:*
 Jalankan minimal 2 proses. `--timeout=60` sengaja lebih kecil dari `DB_QUEUE_RETRY_AFTER=90`
 agar job tidak dieksekusi ganda.
 
-## 6. Reverb WebSocket (notifikasi realtime)
+## 6. Notifikasi Web Push + Polling (pengganti Reverb)
 
-Notifikasi realtime memakai **Laravel Reverb**. Isi kredensial berikut di `.env` produksi:
+Notifikasi memakai **Web Push** untuk peringatan OS saat aplikasi ditutup, ditambah
+**polling ringan** untuk memperbarui badge dan daftar notifikasi di dalam aplikasi.
+Tidak ada proses WebSocket yang perlu dijalankan, sehingga aman untuk shared cPanel.
+
+Isi konfigurasi berikut di `.env` produksi:
 
 ```env
-BROADCAST_CONNECTION=reverb
-REVERB_APP_ID=<app-id>
-REVERB_APP_KEY=<app-key>
-REVERB_APP_SECRET=<app-secret>
-REVERB_HOST=example.com
-REVERB_PORT=443
-REVERB_SCHEME=https
-VITE_REVERB_APP_KEY="${REVERB_APP_KEY}"
-VITE_REVERB_HOST="${REVERB_HOST}"
-VITE_REVERB_PORT="${REVERB_PORT}"
-VITE_REVERB_SCHEME="${REVERB_SCHEME}"
+BROADCAST_CONNECTION=log
+VAPID_SUBJECT=mailto:admin@example.com
+VAPID_PUBLIC_KEY=<public-key>
+VAPID_PRIVATE_KEY=<private-key>
 ```
 
-`REVERB_*` dipakai server Laravel untuk mengirim event. `VITE_REVERB_*` dibaca saat
-`npm run build`, jadi **build ulang aset** setelah mengubah nilainya.
-
-Jalankan service Reverb melalui Supervisor:
+Generate VAPID key satu kali:
 
 ```bash
-sudo cp deploy/supervisor/inventory-reverb.conf /etc/supervisor/conf.d/inventory-reverb.conf
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl status inventory-reverb
+php artisan webpush:vapid
 ```
 
-Reverb mendengarkan di `0.0.0.0:8080` (internal). Pasang reverse proxy Nginx/Apache
-untuk WebSocket. Contoh Nginx pada domain yang sama:
+Jangan mengganti pasangan VAPID setelah pengguna berlangganan; langganan lama akan
+invalid. Simpan private key hanya di server. `VAPID_SUBJECT` harus `mailto:` atau URL.
 
-```nginx
-location /app {
-    proxy_pass http://127.0.0.1:8080;
-    proxy_http_version 1.1;
-    proxy_set_header Upgrade $http_upgrade;
-    proxy_set_header Connection "upgrade";
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
+Setelah mengubah `.env`, bersihkan cache konfigurasi:
+
+```bash
+php artisan optimize:clear
+php artisan optimize
 ```
 
-Pastikan HTTPS aktif (`wss://`). Notifikasi yang memakai `ShouldQueue` baru
-di-broadcast setelah queue worker memproses job, jadi worker pada bagian 5 juga wajib
-berjalan. Verifikasi melalui console browser (koneksi WebSocket ke `/app`) dan
-`storage/logs/reverb.log`.
+Persyaratan Web Push:
+
+- Situs diakses melalui **HTTPS** (kecuali `localhost` saat pengembangan).
+- Server dapat melakukan koneksi **outbound HTTPS** ke layanan push browser (FCM/Mozilla).
+- `public/service-worker.js` dan `public/manifest.webmanifest` ikut ter-deploy.
+- Pengguna menekan **Aktifkan Notifikasi Browser** di panel notifikasi, lalu mengizinkan
+  notifikasi pada browser.
+- Notifikasi `ShouldQueue` baru terkirim setelah queue worker/scheduler memproses job.
+
+Perilaku polling in-app:
+
+- Setiap **10 detik** saat tab terlihat.
+- Setiap **60 detik** saat tab disembunyikan.
+- Pemeriksaan langsung saat tab kembali fokus/terlihat.
+- Backoff otomatis jika request gagal, serta throttling di server.
+
+Tidak perlu `BROADCAST_CONNECTION=reverb`, kredensial `REVERB_*`, atau reverse proxy
+WebSocket. Pada shared cPanel, pastikan cron `schedule:run` berjalan setiap menit agar
+notifikasi queued dan pengingat peminjaman tetap diproses.
 
 ## 7. Backup database
 
@@ -144,9 +144,9 @@ php artisan db:backup --prune-only
 
 ```bash
 php artisan migrate --force
-php artisan optimize        # config + route + view cache
-php artisan queue:restart   # worker memuat kode terbaru
-sudo supervisorctl restart inventory-reverb
+php artisan storage:link       # foto pinjam/kembali
+php artisan optimize           # config + route + view cache
+php artisan queue:restart      # worker memuat kode terbaru
 ```
 
 Cek kesehatan:
@@ -175,10 +175,12 @@ php artisan up
 - [ ] `php artisan migrate --force` sukses
 - [ ] Roles & permissions ter-seed, akun Super Admin dibuat manual
 - [ ] Cron `schedule:run` terpasang dan `schedule:list` benar
-- [ ] Supervisor worker berjalan (2 proses)
-- [ ] Reverb berjalan dan koneksi `wss://` berhasil di browser
-- [ ] `BROADCAST_CONNECTION=reverb` serta kredensial `REVERB_*`/`VITE_REVERB_*` terisi
+- [ ] Supervisor worker berjalan (2 proses) atau cron queue fallback aktif
+- [ ] `VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, dan `VAPID_PRIVATE_KEY` terisi
+- [ ] `php artisan storage:link` sudah dijalankan untuk foto pinjam/kembali
+- [ ] Izin Web Push berhasil dan notifikasi OS muncul saat tab ditutup
+- [ ] Badge/daftar notifikasi in-app berubah tanpa reload (polling)
 - [ ] Backup harian terbukti membuat file dan retensi berjalan
 - [ ] Salinan backup eksternal terjadwal
-- [ ] Notifikasi email/WhatsApp/realtime teruji
+- [ ] Notifikasi email/WhatsApp/Web Push/polling teruji
 - [ ] UAT dan pelatihan selesai (lihat `docs/TRAINING_HANDOVER.md`)
