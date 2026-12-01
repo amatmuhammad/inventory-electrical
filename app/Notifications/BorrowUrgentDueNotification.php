@@ -26,6 +26,7 @@ class BorrowUrgentDueNotification extends Notification implements ShouldQueue
     {
         return array_values(array_filter([
             'database',
+            'broadcast',
             'mail',
             WhatsAppChannel::availableFor($notifiable) ? WhatsAppChannel::class : null,
         ]));

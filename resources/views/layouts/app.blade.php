@@ -3,7 +3,7 @@
 <head>
     @include('partials.head')
 </head>
-<body>
+<body @auth data-user-id="{{ auth()->id() }}" @endauth>
     <div>
         @include('partials.sidebar')
 

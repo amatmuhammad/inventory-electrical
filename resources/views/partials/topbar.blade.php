@@ -86,9 +86,8 @@
                     href="#offcanvasNotification" role="button" aria-controls="offcanvasNotification"
                     aria-label="Notifikasi">
                     <i class="ti ti-bell fs-5"></i>
-                    @if ($unreadCount > 0)
-                        <span class="ei-notif-dot">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
-                    @endif
+                    <span id="notificationBadge" class="ei-notif-dot {{ $unreadCount > 0 ? '' : 'd-none' }}"
+                        data-count="{{ $unreadCount }}" aria-live="polite">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
                 </a>
             </li>
 
@@ -161,57 +160,54 @@
             <div class="d-flex justify-content-between align-items-center w-100">
                 <div>
                     <h5 class="mb-0" id="offcanvasNotificationLabel">Notifikasi</h5>
-                    <small class="text-secondary">{{ $unreadCount }} belum dibaca</small>
+                    <small class="text-secondary"><span id="notificationUnreadCount">{{ $unreadCount }}</span> belum dibaca</small>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
             </div>
         </div>
     </div>
     <div class="offcanvas-body p-0">
-        @if ($notifications->isEmpty())
-            <div class="p-5 text-center text-secondary">
-                <i class="ti ti-bell-off fs-1 d-block mb-2"></i>
-                <p class="mb-0 small">Belum ada notifikasi.</p>
-            </div>
-        @else
-            <div class="list-group list-group-flush">
-                @foreach ($notifications as $notification)
-                    @php
-                        $data = $notification->data;
-                        $level = $data['level'] ?? 'info';
-                        $icon = match ($level) {
-                            'danger' => 'alert-triangle',
-                            'warning' => 'clock-exclamation',
-                            'success' => 'circle-check',
-                            default => 'bell',
-                        };
-                    @endphp
-                    <div class="list-group-item p-4 border-bottom {{ $notification->read_at ? '' : 'bg-primary-subtle bg-opacity-10' }}">
-                        <div class="d-flex gap-3">
-                            <span class="ei-stat-icon" data-tone="{{ $level === 'info' ? 'teal' : $level }}" style="width:36px;height:36px;font-size:1rem">
-                                <i class="ti ti-{{ $icon }}"></i>
-                            </span>
-                            <div class="flex-grow-1">
-                                <div class="fw-semibold small">{{ $data['title'] ?? 'Notifikasi' }}</div>
-                                <p class="mb-1 text-secondary small">{{ $data['message'] ?? '' }}</p>
-                                <small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
-                            </div>
+        <div id="notificationList" class="list-group list-group-flush">
+            @forelse ($notifications as $notification)
+                @php
+                    $data = $notification->data;
+                    $level = $data['level'] ?? 'info';
+                    $icon = match ($level) {
+                        'danger' => 'alert-triangle',
+                        'warning' => 'clock-exclamation',
+                        'success' => 'circle-check',
+                        default => 'bell',
+                    };
+                @endphp
+                <div class="list-group-item p-4 border-bottom {{ $notification->read_at ? '' : 'bg-primary-subtle bg-opacity-10' }}"
+                    data-notification-item>
+                    <div class="d-flex gap-3">
+                        <span class="ei-stat-icon" data-tone="{{ $level === 'info' ? 'teal' : $level }}" style="width:36px;height:36px;font-size:1rem">
+                            <i class="ti ti-{{ $icon }}"></i>
+                        </span>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">{{ $data['title'] ?? 'Notifikasi' }}</div>
+                            <p class="mb-1 text-secondary small">{{ $data['message'] ?? '' }}</p>
+                            <small class="text-muted">{{ $notification->created_at->diffForHumans() }}</small>
                         </div>
                     </div>
-                @endforeach
-            </div>
-
-            @if ($unreadCount > 0)
-                <div class="p-4 border-top">
-                    <form method="POST" action="{{ route('notifications.read-all') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-white border w-100 btn-sm">
-                            <i class="ti ti-checks me-1"></i> Tandai semua dibaca
-                        </button>
-                    </form>
                 </div>
-            @endif
-        @endif
+            @empty
+                <div id="notificationEmpty" class="p-5 text-center text-secondary">
+                    <i class="ti ti-bell-off fs-1 d-block mb-2"></i>
+                    <p class="mb-0 small">Belum ada notifikasi.</p>
+                </div>
+            @endforelse
+        </div>
+
+        <div id="notificationActions" class="p-4 border-top {{ $unreadCount > 0 ? '' : 'd-none' }}">
+            <form method="POST" action="{{ route('notifications.read-all') }}">
+                @csrf
+                <button type="submit" class="btn btn-white border w-100 btn-sm">
+                    <i class="ti ti-checks me-1"></i> Tandai semua dibaca
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 
