@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -22,38 +21,48 @@ class PhaseOneSecurityTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
     }
 
-    public function test_password_update_uses_the_strict_password_policy(): void
+    public function test_password_login_is_disabled(): void
     {
         $user = User::factory()->create(['password' => 'OldPassword#123']);
         $user->assignRole('teknisi');
 
-        $this->actingAs($user)
-            ->put(route('user-password.update'), [
-                'current_password' => 'OldPassword#123',
-                'password' => 'weakpass',
-                'password_confirmation' => 'weakpass',
-            ])
-            ->assertSessionHasErrors('password', null, 'updatePassword');
+        $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'OldPassword#123',
+        ])->assertSessionHasErrors('email');
 
-        $this->actingAs($user)
-            ->put(route('user-password.update'), [
-                'current_password' => 'OldPassword#123',
-                'password' => 'NewPassword#456',
-                'password_confirmation' => 'NewPassword#456',
-            ])
-            ->assertRedirect();
-
-        $this->assertTrue(Hash::check('NewPassword#456', $user->fresh()->password));
+        $this->assertGuest();
     }
 
-    public function test_division_heads_must_confirm_two_factor_before_operational_pages(): void
+    public function test_login_page_only_offers_passkey_authentication(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Masuk dengan passkey')
+            ->assertSee('Masuk dengan Passkey')
+            ->assertDontSee('name="email"', false)
+            ->assertDontSee('name="password"', false)
+            ->assertDontSee('Lupa password');
+    }
+
+    public function test_new_user_can_be_created_without_a_password_field(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('super_admin');
 
         $this->actingAs($admin)
-            ->get(route('dashboard'))
-            ->assertRedirect(route('security.index'));
+            ->post(route('security.users.store'), [
+                'name' => 'Pengguna Baru',
+                'email' => 'pengguna.baru@example.test',
+                'role' => 'teknisi',
+                'primary_division' => 'ELEKTRIKAL',
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('security.users.index'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'pengguna.baru@example.test',
+        ]);
     }
 
     public function test_cross_division_access_is_tagged_in_the_audit_log(): void

@@ -69,47 +69,37 @@ class PhaseFiveDeploymentTest extends TestCase
             ->expectsOutputToContain('hanya mendukung koneksi database MySQL/MariaDB');
     }
 
-    public function test_demo_credentials_are_hidden_when_demo_mode_is_disabled(): void
+    public function test_login_page_never_exposes_demo_credentials(): void
     {
-        config(['app.demo_mode' => false]);
+        config([
+            'app.demo_mode' => true,
+            'app.demo_password' => 'Demo#12345',
+        ]);
 
         $this->get('/login')
             ->assertOk()
+            ->assertDontSee('Demo#12345')
             ->assertDontSee('E-Inventory#2026')
             ->assertDontSee('admin@e-inventory.local');
     }
 
-    public function test_demo_credentials_are_visible_only_when_demo_mode_is_enabled(): void
-    {
-        config(['app.demo_mode' => true, 'app.demo_password' => 'Demo#12345']);
-
-        $this->get('/login')
-            ->assertOk()
-            ->assertSee('Demo#12345')
-            ->assertSee('admin@e-inventory.local');
-    }
-
-    public function test_unconfirmed_two_factor_cannot_open_user_management(): void
+    public function test_super_admin_can_open_user_management_without_two_factor(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('super_admin');
 
         $this->actingAs($admin)
             ->get(route('security.users.index'))
-            ->assertRedirect(route('security.index'));
+            ->assertOk();
 
         $this->actingAs($admin)
             ->get(route('security.audit.index'))
-            ->assertRedirect(route('security.index'));
+            ->assertOk();
     }
 
     public function test_reports_reject_invalid_date_filters(): void
     {
         $kadiv = User::factory()->create(['primary_division' => 'ELEKTRIKAL']);
-        $kadiv->forceFill([
-            'two_factor_secret' => encrypt('secret'),
-            'two_factor_confirmed_at' => now(),
-        ])->save();
         $kadiv->assignRole('kadiv_elektrikal');
 
         $this->actingAs($kadiv)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\PasskeyEnrollmentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DivisionScopeController;
 use App\Http\Controllers\Electrical\BorrowController;
@@ -16,6 +17,17 @@ use App\Http\Controllers\Warehouse\ContainerItemController;
 use App\Http\Controllers\Warehouse\StockItemController;
 use App\Http\Controllers\Warehouse\StockMutationController;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['guest', 'signed'])->group(function (): void {
+    Route::get('passkeys/enroll/{user}', [PasskeyEnrollmentController::class, 'show'])
+        ->name('passkeys.enroll');
+
+    Route::get('passkeys/enroll/{user}/options', [PasskeyEnrollmentController::class, 'options'])
+        ->name('passkeys.enroll.options');
+
+    Route::post('passkeys/enroll/{user}', [PasskeyEnrollmentController::class, 'store'])
+        ->name('passkeys.enroll.store');
+});
 
 Route::middleware('auth')->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -64,10 +76,10 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [UserController::class, 'index'])->name('index');
         Route::get('create', [UserController::class, 'create'])->name('create');
         Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('{user}/passkey-link', [UserController::class, 'passkeyLink'])->name('passkey-link');
         Route::get('{user}/edit', [UserController::class, 'edit'])->name('edit');
         Route::put('{user}', [UserController::class, 'update'])->name('update');
         Route::post('{user}/toggle-active', [UserController::class, 'toggleActive'])->name('toggle-active');
-        Route::post('{user}/reset-two-factor', [UserController::class, 'resetTwoFactor'])->name('reset-two-factor');
     });
 
     Route::prefix('electrical')->name('electrical.')->group(function (): void {

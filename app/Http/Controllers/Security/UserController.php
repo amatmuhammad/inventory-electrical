@@ -13,6 +13,8 @@ use App\Support\PerPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -21,6 +23,7 @@ class UserController extends Controller
     {
         $users = User::query()
             ->with('roles')
+            ->withCount('passkeys')
             ->when($request->filled('q'), function ($query) use ($request): void {
                 $term = $request->string('q');
 
@@ -44,7 +47,7 @@ class UserController extends Controller
             'stats' => [
                 'total' => User::count(),
                 'active' => User::where('is_active', true)->count(),
-                'two_factor' => User::whereNotNull('two_factor_confirmed_at')->count(),
+                'passkeys' => User::whereHas('passkeys')->count(),
                 'locked' => User::where('locked_until', '>', now())->count(),
             ],
         ]);
@@ -63,6 +66,10 @@ class UserController extends Controller
         $data = $request->validated();
         $role = $data['role'];
         unset($data['role']);
+
+        // Password tidak dipakai untuk login, tetapi kolom database tetap
+        // diisi nilai acak agar akun tidak memiliki kredensial yang diketahui.
+        $data['password'] = Str::random(64);
 
         $user = DB::transaction(function () use ($data, $role): User {
             $user = User::create($data);
@@ -100,10 +107,6 @@ class UserController extends Controller
         $data = $request->validated();
         $role = $data['role'];
         unset($data['role']);
-
-        if (blank($data['password'] ?? null)) {
-            unset($data['password']);
-        }
 
         if ($user->is($request->user()) && ! $data['is_active']) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
@@ -150,22 +153,25 @@ class UserController extends Controller
         return back()->with('status', "Status akun {$user->name} diperbarui.");
     }
 
-    public function resetTwoFactor(Request $request, User $user): RedirectResponse
+    public function passkeyLink(Request $request, User $user): View
     {
-        $user->forceFill([
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
-        ])->saveQuietly();
+        $url = URL::temporarySignedRoute(
+            'passkeys.enroll',
+            now()->addHours(24),
+            ['user' => $user],
+        );
 
         app(AuditLogger::class)->record(
             'users',
-            'two_factor_reset',
-            "2FA akun {$user->name} direset oleh admin",
+            'passkey_enrollment_link_created',
+            "Link pendaftaran passkey untuk {$user->name} dibuat",
             $user,
-            ['reset_by' => $request->user()->id],
+            ['created_by' => $request->user()->id, 'expires_in_hours' => 24],
         );
 
-        return back()->with('status', "2FA {$user->name} berhasil direset.");
+        return view('security.users.passkey-link', [
+            'user' => $user,
+            'url' => $url,
+        ]);
     }
 }

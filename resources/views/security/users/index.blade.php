@@ -7,7 +7,7 @@
         <div>
             <div class="ei-eyebrow">Keamanan &amp; Audit</div>
             <h1>Manajemen Pengguna</h1>
-            <p class="mb-0 text-secondary">Kelola akun, peran, divisi, dan status keamanan pengguna.</p>
+            <p class="mb-0 text-secondary">Kelola akun, peran, divisi, dan passkey pengguna. Login hanya memakai passkey.</p>
         </div>
         <a href="{{ route('security.users.create') }}" class="btn btn-primary">
             <i class="ti ti-user-plus me-1"></i> Tambah Pengguna
@@ -36,10 +36,10 @@
         <div class="col">
             <div class="card card-lg h-100"><div class="card-body ei-stat">
                 <div class="d-flex align-items-center gap-3">
-                    <span class="ei-stat-icon" data-tone="teal"><i class="ti ti-shield-check"></i></span>
-                    <span class="ei-stat-label">2FA Aktif</span>
+                    <span class="ei-stat-icon" data-tone="teal"><i class="ti ti-fingerprint"></i></span>
+                    <span class="ei-stat-label">Punya Passkey</span>
                 </div>
-                <div class="ei-stat-value">{{ number_format($stats['two_factor']) }}</div>
+                <div class="ei-stat-value">{{ number_format($stats['passkeys']) }}</div>
             </div></div>
         </div>
         <div class="col">
@@ -98,7 +98,7 @@
                         <th>Pengguna</th>
                         <th>Role &amp; Divisi</th>
                         <th>Status</th>
-                        <th>2FA</th>
+                        <th>Passkey</th>
                         <th>Login Terakhir</th>
                         <th class="text-end">Aksi</th>
                     </tr>
@@ -134,12 +134,12 @@
                                 @endif
                             </td>
                             <td>
-                                @if ($user->hasConfirmedTwoFactor())
-                                    <span class="ei-pill" data-tone="teal"><i class="ti ti-shield-check"></i> Aktif</span>
-                                @elseif ($user->two_factor_secret)
-                                    <span class="ei-pill" data-tone="warning">Pending</span>
+                                @if ($user->passkeys_count > 0)
+                                    <span class="ei-pill" data-tone="teal">
+                                        <i class="ti ti-fingerprint"></i> {{ $user->passkeys_count }}
+                                    </span>
                                 @else
-                                    <span class="ei-pill" data-tone="secondary">Belum</span>
+                                    <span class="ei-pill" data-tone="warning">Belum</span>
                                 @endif
                             </td>
                             <td class="text-secondary small">
@@ -152,18 +152,14 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('security.users.edit', $user) }}">
-                                                <i class="ti ti-edit me-2"></i> Edit
+                                            <a class="dropdown-item" href="{{ route('security.users.passkey-link', $user) }}">
+                                                <i class="ti ti-fingerprint me-2"></i> Link Passkey
                                             </a>
                                         </li>
                                         <li>
-                                            <form method="POST" action="{{ route('security.users.reset-two-factor', $user) }}"
-                                                onsubmit="return confirm('Reset 2FA pengguna ini?')">
-                                                @csrf
-                                                <button class="dropdown-item" type="submit">
-                                                    <i class="ti ti-shield-off me-2"></i> Reset 2FA
-                                                </button>
-                                            </form>
+                                            <a class="dropdown-item" href="{{ route('security.users.edit', $user) }}">
+                                                <i class="ti ti-edit me-2"></i> Edit
+                                            </a>
                                         </li>
                                         @unless ($user->is(auth()->user()))
                                             <li><hr class="dropdown-divider"></li>

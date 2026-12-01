@@ -7,8 +7,8 @@ use App\Services\AuditLogger;
 use App\Support\UserAgentParser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class SecurityController extends Controller
@@ -41,15 +41,11 @@ class SecurityController extends Controller
 
     public function logoutOtherSessions(Request $request): RedirectResponse
     {
-        $request->validate([
-            'password' => ['required', 'current_password'],
-        ], [
-            'password.current_password' => 'Password saat ini tidak sesuai.',
-        ]);
-
         $currentSession = $request->session()->getId();
 
-        Auth::logoutOtherDevices($request->string('password'));
+        $request->user()->forceFill([
+            'remember_token' => Str::random(60),
+        ])->saveQuietly();
 
         DB::table('sessions')
             ->where('user_id', $request->user()->id)

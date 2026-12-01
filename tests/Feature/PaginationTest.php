@@ -22,10 +22,6 @@ class PaginationTest extends TestCase
     {
         $user = User::factory()->create();
         $user->assignRole('super_admin');
-        $user->forceFill([
-            'two_factor_secret' => 'test-secret',
-            'two_factor_confirmed_at' => now(),
-        ])->saveQuietly();
 
         return $user;
     }

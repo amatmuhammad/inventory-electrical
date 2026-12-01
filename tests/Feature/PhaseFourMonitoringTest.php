@@ -167,13 +167,6 @@ class PhaseFourMonitoringTest extends TestCase
         $user = User::factory()->create(['primary_division' => $division]);
         $user->assignRole($role);
 
-        if (in_array($role, ['kadiv_elektrikal', 'kadiv_gudang'], true)) {
-            $user->forceFill([
-                'two_factor_secret' => encrypt('secret'),
-                'two_factor_confirmed_at' => now(),
-            ])->save();
-        }
-
         return $user;
     }
 

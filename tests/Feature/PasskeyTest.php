@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class PasskeyTest extends TestCase
@@ -54,7 +55,7 @@ class PasskeyTest extends TestCase
             ->assertSee('Passkey memerlukan koneksi aman');
     }
 
-    public function test_security_page_is_accessible_before_two_factor_is_confirmed(): void
+    public function test_security_page_manages_passkeys_without_two_factor(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('super_admin');
@@ -62,6 +63,55 @@ class PasskeyTest extends TestCase
         $this->actingAs($admin)
             ->get(route('security.index'))
             ->assertOk()
-            ->assertSee('Passkey');
+            ->assertSee('Passkey')
+            ->assertDontSee('Verifikasi Dua Langkah');
+    }
+
+    public function test_passkey_enrollment_link_is_signed_and_openable_by_guest(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teknisi');
+
+        $url = URL::temporarySignedRoute(
+            'passkeys.enroll',
+            now()->addMinutes(30),
+            ['user' => $user],
+        );
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('Daftarkan passkey')
+            ->assertSee($user->email);
+    }
+
+    public function test_passkey_enrollment_link_requires_a_valid_signature(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teknisi');
+
+        $this->get(route('passkeys.enroll', $user))
+            ->assertForbidden();
+    }
+
+    public function test_passkey_enrollment_options_are_available_with_a_signed_link(): void
+    {
+        config([
+            'passkeys.relying_party_id' => 'inventory.test',
+            'passkeys.allowed_origins' => ['https://inventory.test'],
+        ]);
+
+        $user = User::factory()->create();
+        $user->assignRole('teknisi');
+
+        $url = URL::temporarySignedRoute(
+            'passkeys.enroll.options',
+            now()->addMinutes(30),
+            ['user' => $user],
+        );
+
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('options.rp.id', 'inventory.test')
+            ->assertJsonPath('options.user.name', $user->email);
     }
 }

@@ -31,11 +31,6 @@ enum RoleEnum: string
         };
     }
 
-    public function requiresTwoFactor(): bool
-    {
-        return in_array($this, [self::SUPER_ADMIN, self::KADIV_ELEKTRIKAL, self::KADIV_GUDANG], true);
-    }
-
     /**
      * @return array<string, string>
      */

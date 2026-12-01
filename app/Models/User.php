@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
@@ -20,7 +19,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPushSubscriptions, HasRoles, HasUuids, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasPushSubscriptions, HasRoles, HasUuids, Notifiable, PasskeyAuthenticatable;
 
     /**
      * @var list<string>
@@ -41,8 +40,6 @@ class User extends Authenticatable implements PasskeyUser
     protected $hidden = [
         'password',
         'remember_token',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
     ];
 
     /**
@@ -58,7 +55,6 @@ class User extends Authenticatable implements PasskeyUser
             'failed_login_attempts' => 'integer',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
-            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -115,22 +111,6 @@ class User extends Authenticatable implements PasskeyUser
             RoleEnum::KADIV_ELEKTRIKAL->value,
             RoleEnum::KADIV_GUDANG->value,
         ]);
-    }
-
-    public function requiresTwoFactor(): bool
-    {
-        if ($this->isSuperAdmin() || $this->isDivisionHead()) {
-            return true;
-        }
-
-        $role = $this->primaryRole();
-
-        return $role?->requiresTwoFactor() ?? false;
-    }
-
-    public function hasConfirmedTwoFactor(): bool
-    {
-        return ! is_null($this->two_factor_secret) && ! is_null($this->two_factor_confirmed_at);
     }
 
     public function isLocked(): bool

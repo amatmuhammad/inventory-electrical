@@ -24,7 +24,7 @@
                 <h1 class="mb-4">Kendali penuh stok kontainer &amp; alat kelistrikan.</h1>
                 <p class="mb-0">
                     Satu sumber kebenaran untuk penerimaan kontainer, penempatan rak, mutasi stok,
-                    hingga jejak audit lintas divisi — dengan pengamanan dua langkah.
+                    hingga jejak audit lintas divisi — dengan autentikasi passkey.
                 </p>
             </div>
 
@@ -46,8 +46,8 @@
                 <div class="ei-auth-feature">
                     <i class="ti ti-shield-lock"></i>
                     <div>
-                        <strong>Keamanan berlapis</strong>
-                        <span>2FA, passkey, kunci brute-force, dan audit log yang tidak dapat diubah.</span>
+                        <strong>Keamanan berbasis passkey</strong>
+                        <span>Login tanpa password, kunci brute-force, dan audit log yang tidak dapat diubah.</span>
                     </div>
                 </div>
             </div>

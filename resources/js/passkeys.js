@@ -83,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!Passkeys.isSupported()) {
         const message = unsupportedMessage();
 
-        document.querySelectorAll('[data-passkey-login], [data-passkey-register], [data-passkey-authenticate]').forEach((button) => {
+        document.querySelectorAll('[data-passkey-login], [data-passkey-register], [data-passkey-enroll], [data-passkey-authenticate]').forEach((button) => {
             button.disabled = true;
             button.title = message;
         });
@@ -127,6 +127,44 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.location.reload();
             } catch (error) {
                 showMessage(target, friendlyError(error));
+                setBusy(button, false);
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-passkey-enroll]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const input = document.querySelector(button.dataset.nameInput || '#passkey-name');
+            const name = input?.value?.trim();
+
+            if (!name) {
+                input?.focus();
+                showMessage('#passkey-error', 'Beri nama perangkat terlebih dahulu, misalnya “Laptop Kantor”.');
+
+                return;
+            }
+
+            clearMessage('#passkey-error');
+            setBusy(button, true);
+
+            try {
+                const response = await Passkeys.register({
+                    name,
+                    routes: {
+                        options: button.dataset.optionsUrl,
+                        submit: button.dataset.submitUrl,
+                    },
+                });
+
+                if (response?.redirect) {
+                    window.location.href = response.redirect;
+
+                    return;
+                }
+
+                window.location.reload();
+            } catch (error) {
+                showMessage('#passkey-error', friendlyError(error));
                 setBusy(button, false);
             }
         });

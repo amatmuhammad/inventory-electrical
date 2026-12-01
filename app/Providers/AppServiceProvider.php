@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +37,12 @@ class AppServiceProvider extends ServiceProvider
         }
 
         $this->configureLocalPasskeys();
+
+        // Passkey adalah satu-satunya jalur login, jadi status akun tetap
+        // harus diperiksa sebelum sesi dibuat.
+        Passkeys::authorizeLoginUsing(
+            fn ($request, $user): bool => $user instanceof User && $user->is_active && ! $user->isLocked()
+        );
 
         Paginator::useBootstrapFive();
         Paginator::defaultView('pagination.ei');
