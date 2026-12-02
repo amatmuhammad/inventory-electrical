@@ -1166,7 +1166,7 @@ a.ei-icon-btn { text-decoration: none; }
     line-height: 1.35;
 }
 
-.ei-auth-hero-bottom { margin-top: auto; }
+.ei-auth-features { max-width: 39rem; }
 
 .ei-auth-feature {
     display: flex;

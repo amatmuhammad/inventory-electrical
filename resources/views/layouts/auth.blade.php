@@ -49,7 +49,7 @@
                 </div>
             </div>
 
-            <div class="ei-auth-hero-bottom">
+            <div class="ei-auth-features">
                 <div class="ei-auth-feature">
                     <span class="ei-auth-feature-icon"><i class="ti ti-container"></i></span>
                     <div>
@@ -71,11 +71,11 @@
                         <span>Gunakan password, atau passkey untuk masuk lebih cepat dan aman.</span>
                     </div>
                 </div>
+            </div>
 
-                <div class="ei-auth-hero-footer">
-                    <span>&copy; {{ now()->year }} {{ config('dasher.brand.name') }}. Semua hak dilindungi.</span>
-                    <span class="ei-auth-hero-status"><span></span> Sistem beroperasi normal</span>
-                </div>
+            <div class="ei-auth-hero-footer">
+                <span>&copy; {{ now()->year }} {{ config('dasher.brand.name') }}. Semua hak dilindungi.</span>
+                <span class="ei-auth-hero-status"><span></span> Sistem beroperasi normal</span>
             </div>
         </section>
 
