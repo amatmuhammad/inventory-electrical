@@ -14,7 +14,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -67,10 +66,6 @@ class UserController extends Controller
         $role = $data['role'];
         unset($data['role']);
 
-        // Password tidak dipakai untuk login, tetapi kolom database tetap
-        // diisi nilai acak agar akun tidak memiliki kredensial yang diketahui.
-        $data['password'] = Str::random(64);
-
         $user = DB::transaction(function () use ($data, $role): User {
             $user = User::create($data);
             $user->syncRoles([$role]);
@@ -107,6 +102,10 @@ class UserController extends Controller
         $data = $request->validated();
         $role = $data['role'];
         unset($data['role']);
+
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        }
 
         if ($user->is($request->user()) && ! $data['is_active']) {
             return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');

@@ -38,8 +38,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureLocalPasskeys();
 
-        // Passkey adalah satu-satunya jalur login, jadi status akun tetap
-        // harus diperiksa sebelum sesi dibuat.
+        // Passkey adalah opsi login, jadi status akun tetap harus diperiksa
+        // sebelum sesi passkey dibuat.
         Passkeys::authorizeLoginUsing(
             fn ($request, $user): bool => $user instanceof User && $user->is_active && ! $user->isLocked()
         );

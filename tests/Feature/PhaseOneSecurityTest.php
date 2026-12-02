@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -21,31 +22,49 @@ class PhaseOneSecurityTest extends TestCase
         $this->seed(RolesAndPermissionsSeeder::class);
     }
 
-    public function test_password_login_is_disabled(): void
+    public function test_password_login_works_and_passkey_stays_optional(): void
     {
-        $user = User::factory()->create(['password' => 'OldPassword#123']);
+        $user = User::factory()->create([
+            'password' => 'OldPassword#123',
+            'is_active' => true,
+        ]);
         $user->assignRole('teknisi');
 
         $this->post(route('login'), [
             'email' => $user->email,
             'password' => 'OldPassword#123',
-        ])->assertSessionHasErrors('email');
+        ])->assertRedirect('/dashboard');
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($user);
     }
 
-    public function test_login_page_only_offers_passkey_authentication(): void
+    public function test_login_page_offers_password_and_passkey_authentication(): void
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Masuk dengan passkey')
-            ->assertSee('Masuk dengan Passkey')
-            ->assertDontSee('name="email"', false)
-            ->assertDontSee('name="password"', false)
-            ->assertDontSee('Lupa password');
+            ->assertSee('Masuk ke akun Anda')
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false)
+            ->assertSee('Lupa password?')
+            ->assertSee('Masuk dengan Passkey');
     }
 
-    public function test_new_user_can_be_created_without_a_password_field(): void
+    public function test_password_reset_pages_are_available(): void
+    {
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Lupa password?');
+
+        $this->get(route('password.reset', [
+            'token' => 'test-token',
+            'email' => 'pengguna@example.test',
+        ]))
+            ->assertOk()
+            ->assertSee('Buat password baru')
+            ->assertSee(route('password.update'));
+    }
+
+    public function test_new_user_can_be_created_with_a_password(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('super_admin');
@@ -57,12 +76,37 @@ class PhaseOneSecurityTest extends TestCase
                 'role' => 'teknisi',
                 'primary_division' => 'ELEKTRIKAL',
                 'is_active' => '1',
+                'password' => 'NewPassword#456',
+                'password_confirmation' => 'NewPassword#456',
             ])
             ->assertRedirect(route('security.users.index'));
 
-        $this->assertDatabaseHas('users', [
-            'email' => 'pengguna.baru@example.test',
-        ]);
+        $user = User::query()->where('email', 'pengguna.baru@example.test')->firstOrFail();
+
+        $this->assertTrue(Hash::check('NewPassword#456', $user->password));
+    }
+
+    public function test_password_update_uses_the_strict_password_policy(): void
+    {
+        $user = User::factory()->create(['password' => 'OldPassword#123']);
+
+        $this->actingAs($user)
+            ->put(route('user-password.update'), [
+                'current_password' => 'OldPassword#123',
+                'password' => 'weakpass',
+                'password_confirmation' => 'weakpass',
+            ])
+            ->assertSessionHasErrors('password', null, 'updatePassword');
+
+        $this->actingAs($user)
+            ->put(route('user-password.update'), [
+                'current_password' => 'OldPassword#123',
+                'password' => 'NewPassword#456',
+                'password_confirmation' => 'NewPassword#456',
+            ])
+            ->assertRedirect();
+
+        $this->assertTrue(Hash::check('NewPassword#456', $user->fresh()->password));
     }
 
     public function test_cross_division_access_is_tagged_in_the_audit_log(): void

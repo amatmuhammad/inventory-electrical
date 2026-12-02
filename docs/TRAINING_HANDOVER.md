@@ -16,8 +16,8 @@ Setiap sesi diakhiri praktik langsung dengan akun masing-masing (bukan akun demo
 
 ## 2. Poin wajib yang disampaikan
 
-1. Login hanya memakai passkey; tidak ada password atau 2FA.
-2. Pendaftaran passkey pertama melalui link dari Super Admin, lalu passkey tambahan dari halaman Keamanan (butuh HTTPS).
+1. Login memakai email/password; passkey tersedia sebagai opsi login cepat. Tidak ada 2FA.
+2. Pendaftaran passkey melalui link dari Super Admin, lalu passkey tambahan dari halaman Keamanan (butuh HTTPS).
 3. Alur kontainer: DRAFT → VERIFIED → COMPLETED dan larangan melompati status.
 4. Format import Excel: kolom SKU, Nama Barang, Kategori, Jumlah, Satuan, Rak, Catatan.
    SKU duplikat (termasuk data terhapus) ditolak — gunakan SKU baru atau pulihkan data lama.
@@ -36,7 +36,7 @@ Setiap sesi diakhiri praktik langsung dengan akun masing-masing (bukan akun demo
 ## 4. Checklist serah terima
 
 - [ ] Seluruh akun pengguna dibuat dan role sesuai matriks RBAC
-- [ ] Seluruh pengguna sudah memiliki minimal satu passkey
+- [ ] Seluruh pengguna dapat login dengan password; passkey terdaftar untuk pengguna yang memilih opsi tersebut
 - [ ] Data master (kontainer, alat, stok) sudah dimigrasikan/diverifikasi
 - [ ] Laporan PDF & Excel sudah dicoba untuk setiap divisi
 - [ ] Scheduler dan queue worker berjalan di production

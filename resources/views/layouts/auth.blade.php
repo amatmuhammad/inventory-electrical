@@ -46,8 +46,8 @@
                 <div class="ei-auth-feature">
                     <i class="ti ti-shield-lock"></i>
                     <div>
-                        <strong>Keamanan berbasis passkey</strong>
-                        <span>Login tanpa password, kunci brute-force, dan audit log yang tidak dapat diubah.</span>
+                        <strong>Login password atau passkey</strong>
+                        <span>Gunakan password, atau passkey untuk masuk lebih cepat. Audit log tidak dapat diubah.</span>
                     </div>
                 </div>
             </div>

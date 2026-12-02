@@ -7,12 +7,12 @@ status **Lulus / Gagal** dan catatan. Bug yang ditemukan dicatat pada issue repo
 
 | # | Skenario | Peran | Hasil |
 | --- | --- | --- | --- |
-| A1 | Login hanya dengan passkey, logout | Semua |  |
-| A2 | Email/password tidak dapat dipakai untuk login | Semua |  |
+| A1 | Login dengan email/password benar, logout | Semua |  |
+| A2 | Login dengan passkey berhasil sebagai opsi login | Semua |  |
 | A3 | Link pendaftaran passkey dari Super Admin berhasil membuka halaman aktivasi | Super Admin |  |
-| A4 | Pendaftaran passkey pertama berhasil melalui HTTPS/localhost | Super Admin |  |
+| A4 | Pendaftaran passkey berhasil melalui HTTPS/localhost | Semua |  |
 | A5 | Pendaftaran passkey tambahan dari halaman Keamanan berhasil | Semua |  |
-| A6 | Akun nonaktif/tanpa passkey tidak bisa masuk | Semua |  |
+| A6 | Akun nonaktif/terkunci tidak bisa masuk | Semua |  |
 | A7 | Audit log mencatat aksi sensitif dan tidak dapat diubah/dihapus | Super Admin |  |
 | A8 | Staf tidak dapat membuka menu user/audit log | Staf |  |
 

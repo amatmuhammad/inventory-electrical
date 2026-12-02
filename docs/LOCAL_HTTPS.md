@@ -2,7 +2,8 @@
 
 Passkey/WebAuthn hanya berjalan pada **secure context**. Browser memblokir
 `navigator.credentials` pada `http://inventory-electrical.test`, jadi login
-passkey akan gagal meskipun kode aplikasi benar.
+passkey tidak tersedia meskipun kode aplikasi benar. Login email/password tetap
+bisa dipakai; pengaturan HTTPS ini diperlukan bila ingin memakai passkey.
 
 Gunakan salah satu dari dua cara berikut.
 

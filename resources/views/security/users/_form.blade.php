@@ -53,8 +53,20 @@
             <label class="form-check-label" for="is_active">Akun aktif (dapat login)</label>
         </div>
         <div class="form-text">
-            Login hanya menggunakan passkey. Setelah akun dibuat, buat link pendaftaran passkey dari menu aksi pengguna.
+            Akun dapat login dengan email/password. Passkey bersifat opsional; buat link pendaftaran passkey dari menu aksi pengguna.
         </div>
+    </div>
+
+    <div class="col-12"><hr class="my-2"></div>
+
+    <div class="col-md-6">
+        <x-ui.input name="password" :label="$isEdit ? 'Password Baru (opsional)' : 'Password'" type="password"
+            autocomplete="new-password" :required="! $isEdit"
+            placeholder="Min. 10 karakter, huruf besar/kecil, angka & simbol" />
+    </div>
+    <div class="col-md-6">
+        <x-ui.input name="password_confirmation" label="Konfirmasi Password" type="password"
+            autocomplete="new-password" :required="! $isEdit" />
     </div>
 </div>
 

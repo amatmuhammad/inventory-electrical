@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\DivisionEnum;
 use App\Enums\RoleEnum;
+use App\Support\PasswordPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -27,6 +28,7 @@ class StoreUserRequest extends FormRequest
             'role' => ['required', Rule::enum(RoleEnum::class)],
             'primary_division' => ['required', Rule::enum(DivisionEnum::class)],
             'is_active' => ['boolean'],
+            'password' => PasswordPolicy::rules(),
         ];
     }
 

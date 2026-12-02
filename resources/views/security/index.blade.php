@@ -7,7 +7,7 @@
         <div>
             <div class="ei-eyebrow">Keamanan &amp; Audit</div>
             <h1>Keamanan Akun</h1>
-            <p class="mb-0 text-secondary">Kelola passkey dan sesi aktif Anda. Login hanya menggunakan passkey.</p>
+            <p class="mb-0 text-secondary">Kelola password, passkey, dan sesi aktif Anda.</p>
         </div>
         <a href="{{ route('dashboard') }}" class="btn btn-white border">
             <i class="ti ti-arrow-left me-1"></i> Kembali
@@ -18,7 +18,7 @@
         <x-ui.alert type="warning">{{ session('warning') }}</x-ui.alert>
     @endif
 
-    @if (session('status'))
+    @if (session('status') && session('status') !== 'password-updated')
         <x-ui.alert type="success">{{ session('status') }}</x-ui.alert>
     @endif
 
@@ -55,7 +55,7 @@
             <div class="card card-lg mb-6">
                 <div class="card-header border-bottom px-4 py-3">
                     <h5 class="mb-0"><i class="ti ti-fingerprint me-1"></i> Passkey</h5>
-                    <small class="text-secondary">Login tanpa password memakai biometrik / kunci perangkat</small>
+                    <small class="text-secondary">Opsi login cepat memakai biometrik / kunci perangkat</small>
                 </div>
                 <div class="card-body">
                     @php
@@ -130,6 +130,44 @@
                     @endif
                 </div>
             </div>
+
+            {{-- Password --}}
+            <div class="card card-lg">
+                <div class="card-header border-bottom px-4 py-3">
+                    <h5 class="mb-0"><i class="ti ti-key me-1"></i> Ubah Password</h5>
+                    <small class="text-secondary">Minimal 10 karakter, kombinasikan huruf besar/kecil, angka, dan simbol</small>
+                </div>
+                <div class="card-body">
+                    @if (session('status') === 'password-updated')
+                        <x-ui.alert type="success">Password berhasil diperbarui.</x-ui.alert>
+                    @endif
+
+                    <form method="POST" action="{{ route('user-password.update') }}">
+                        @csrf
+                        @method('PUT')
+
+                        <x-ui.input name="current_password" label="Password Saat Ini" type="password"
+                            autocomplete="current-password" required />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <x-ui.input name="password" label="Password Baru" type="password"
+                                    autocomplete="new-password" required />
+                            </div>
+                            <div class="col-md-6">
+                                <x-ui.input name="password_confirmation" label="Konfirmasi Password Baru" type="password"
+                                    autocomplete="new-password" required />
+                            </div>
+                        </div>
+
+                        @error('current_password')
+                            <div class="text-danger small mb-2">{{ $message }}</div>
+                        @enderror
+
+                        <button type="submit" class="btn btn-primary">Simpan Password</button>
+                    </form>
+                </div>
+            </div>
         </div>
 
         <div class="col-xl-5">
@@ -170,7 +208,7 @@
                     </div>
 
                     <form method="POST" action="{{ route('security.logout-others') }}"
-                        onsubmit="return confirm('Akhiri semua sesi lain? Perangkat lain harus login ulang dengan passkey.')">
+                        onsubmit="return confirm('Akhiri semua sesi lain? Perangkat lain harus login ulang.')">
                         @csrf
                         <button type="submit" class="btn btn-outline-danger w-100">
                             <i class="ti ti-logout me-1"></i> Akhiri Semua Sesi Lain
@@ -184,8 +222,8 @@
                 <div class="card-body">
                     <h5 class="mb-3"><i class="ti ti-bulb me-1"></i> Tips Keamanan</h5>
                     <ul class="text-secondary small ps-3 mb-0 d-flex flex-column gap-2">
-                        <li>Login hanya memakai passkey; tidak ada password yang perlu diingat.</li>
-                        <li>Daftarkan lebih dari satu perangkat agar tidak kehilangan akses.</li>
+                        <li>Gunakan password yang kuat dan unik, atau passkey untuk login tanpa mengetik password.</li>
+                        <li>Daftarkan lebih dari satu passkey agar tidak kehilangan akses.</li>
                         <li>Selalu akhiri sesi pada perangkat publik.</li>
                         <li>Laporkan aktivitas mencurigakan ke Super Admin.</li>
                     </ul>

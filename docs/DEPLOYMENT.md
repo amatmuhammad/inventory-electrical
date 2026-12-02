@@ -153,9 +153,12 @@ php artisan queue:restart      # worker memuat kode terbaru
 Cek kesehatan:
 
 - `GET https://<domain>/up` → 200
-- Buat passkey pertama untuk Super Admin dengan `php artisan passkeys:enroll-link admin@domain.go.id`,
-  buka link yang dihasilkan lewat HTTPS, lalu daftarkan passkey. Setelah itu login hanya memakai passkey.
-- Buat user nyata dan bagikan link passkey dari menu **Manajemen Pengguna → Link Passkey**.
+- Pastikan login email/password berfungsi untuk Super Admin.
+- Passkey bersifat opsional. Untuk mendaftarkan passkey pertama Super Admin, jalankan
+  `php artisan passkeys:enroll-link admin@domain.go.id`, buka link yang dihasilkan lewat HTTPS,
+  lalu daftarkan passkey.
+- Buat user nyata dengan password, lalu bagikan link passkey dari menu
+  **Manajemen Pengguna → Link Passkey** bila pengguna ingin login tanpa password.
 - Pastikan `APP_DEBUG=false`, `DEMO_MODE=false`, `SESSION_SECURE_COOKIE=true`.
 - Pastikan `TRUSTED_PROXIES` hanya berisi IP load balancer/reverse proxy, bukan `*`.
 
