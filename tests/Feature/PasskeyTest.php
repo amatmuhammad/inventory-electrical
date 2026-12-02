@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\RedirectToHttps;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +47,8 @@ class PasskeyTest extends TestCase
 
     public function test_security_page_warns_that_passkeys_need_https_on_non_local_hosts(): void
     {
+        $this->withoutMiddleware(RedirectToHttps::class);
+
         $user = User::factory()->create();
         $user->assignRole('teknisi');
 
@@ -53,6 +56,14 @@ class PasskeyTest extends TestCase
             ->get('http://inventory-electrical.test/security')
             ->assertOk()
             ->assertSee('Passkey memerlukan koneksi aman');
+    }
+
+    public function test_http_requests_are_redirected_to_https_when_app_url_is_https(): void
+    {
+        config(['app.url' => 'https://inventory-electrical.test']);
+
+        $this->get('http://inventory-electrical.test/login')
+            ->assertRedirect('https://inventory-electrical.test/login');
     }
 
     public function test_security_page_manages_passkeys_without_two_factor(): void

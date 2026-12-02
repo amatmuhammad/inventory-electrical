@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsNotLocked;
+use App\Http\Middleware\RedirectToHttps;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
         )));
 
         $middleware->trustProxies(at: $trustedProxies === [] ? null : $trustedProxies);
+
+        $middleware->web(prepend: [
+            RedirectToHttps::class,
+        ]);
 
         $middleware->web(append: [
             EnsureAccountIsNotLocked::class,

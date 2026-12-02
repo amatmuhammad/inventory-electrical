@@ -9,6 +9,7 @@ Dokumen ini adalah runbook singkat untuk menaikkan aplikasi E-Inventory ke serve
 - MySQL 8.0+ (InnoDB) dan user database khusus aplikasi.
 - Composer 2, Node.js 20+ (hanya untuk build aset), `mysqldump` tersedia.
 - Nginx/Apache dengan HTTPS aktif (wajib untuk Passkey/WebAuthn).
+  Untuk pengembangan lokal dengan Laragon, lihat `docs/LOCAL_HTTPS.md`.
 
 ## 2. Instalasi
 
