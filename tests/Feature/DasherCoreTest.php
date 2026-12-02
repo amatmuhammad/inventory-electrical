@@ -21,6 +21,16 @@ class DasherCoreTest extends TestCase
         $this->get('/login')->assertOk();
     }
 
+    public function test_theme_toggle_only_offers_light_and_dark_modes(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('Ganti ke mode gelap')
+            ->assertDontSee('data-bs-theme-value', false)
+            ->assertDontSee('>Auto<', false);
+    }
+
     public function test_public_registration_is_disabled(): void
     {
         $this->get('/register')->assertNotFound();

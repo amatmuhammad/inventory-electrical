@@ -31,7 +31,7 @@
 <meta name="apple-mobile-web-app-title" content="{{ config('dasher.brand.name') }}" />
 
 <!-- Color modes (harus sebelum CSS supaya tidak berkedip) -->
-<script src="{{ asset('assets/js/vendors/color-modes.js') }}"></script>
+<script src="{{ asset('assets/js/vendors/color-modes.js') }}?v={{ @filemtime(public_path('assets/js/vendors/color-modes.js')) ?: '2' }}"></script>
 <script>
   if (localStorage.getItem('sidebarExpanded') === 'false') {
     document.documentElement.classList.add('collapsed');
