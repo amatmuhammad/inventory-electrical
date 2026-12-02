@@ -22,7 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
             explode(',', (string) env('TRUSTED_PROXIES', '')),
         )));
 
-        $middleware->trustProxies(at: $trustedProxies === [] ? null : $trustedProxies);
+        $usingTunnel = str_contains((string) env('APP_URL', ''), 'ngrok')
+            || str_contains((string) env('APP_URL', ''), 'devtunnels.ms');
+
+        $middleware->trustProxies(at: $usingTunnel ? '*' : ($trustedProxies === [] ? null : $trustedProxies));
 
         $middleware->web(prepend: [
             RedirectToHttps::class,
