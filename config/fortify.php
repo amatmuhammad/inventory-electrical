@@ -2,6 +2,37 @@
 
 use Laravel\Fortify\Features;
 
+$normalizePasskeyOrigin = static function (string $value): ?string {
+    $value = trim($value);
+
+    if ($value === '') {
+        return null;
+    }
+
+    $parts = parse_url(str_contains($value, '://') ? $value : 'https://'.$value);
+
+    if (! is_array($parts) || empty($parts['host'])) {
+        return null;
+    }
+
+    return ($parts['scheme'] ?? 'https').'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
+};
+
+$passkeyRelyingPartyId = env('PASSKEYS_RELYING_PARTY_ID') ?: parse_url(config('app.url'), PHP_URL_HOST);
+$passkeyRelyingPartyHost = parse_url(
+    str_contains((string) $passkeyRelyingPartyId, '://') ? $passkeyRelyingPartyId : 'https://'.$passkeyRelyingPartyId,
+    PHP_URL_HOST,
+);
+
+if ($passkeyRelyingPartyHost) {
+    $passkeyRelyingPartyId = $passkeyRelyingPartyHost;
+}
+
+$passkeyAllowedOrigins = array_values(array_filter(array_map(
+    $normalizePasskeyOrigin,
+    explode(',', (string) (env('PASSKEYS_ALLOWED_ORIGINS') ?: config('app.url'))),
+)));
+
 return [
 
     /*
@@ -144,11 +175,8 @@ return [
     */
 
     'passkeys' => [
-        'relying_party_id' => env('PASSKEYS_RELYING_PARTY_ID') ?: parse_url(config('app.url'), PHP_URL_HOST),
-        'allowed_origins' => array_values(array_filter(array_map(
-            'trim',
-            explode(',', (string) (env('PASSKEYS_ALLOWED_ORIGINS') ?: config('app.url'))),
-        ))),
+        'relying_party_id' => $passkeyRelyingPartyId,
+        'allowed_origins' => $passkeyAllowedOrigins,
         'timeout' => (int) env('PASSKEYS_TIMEOUT', 60000),
     ],
 

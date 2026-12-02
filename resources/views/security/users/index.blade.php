@@ -7,7 +7,7 @@
         <div>
             <div class="ei-eyebrow">Keamanan &amp; Audit</div>
             <h1>Manajemen Pengguna</h1>
-            <p class="mb-0 text-secondary">Kelola akun, peran, divisi, dan passkey pengguna. Login hanya memakai passkey.</p>
+            <p class="mb-0 text-secondary">Kelola akun, peran, divisi, dan passkey pengguna. Password tetap menjadi metode utama; passkey bersifat opsional.</p>
         </div>
         <a href="{{ route('security.users.create') }}" class="btn btn-primary">
             <i class="ti ti-user-plus me-1"></i> Tambah Pengguna

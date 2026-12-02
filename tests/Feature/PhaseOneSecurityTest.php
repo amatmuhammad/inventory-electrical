@@ -42,9 +42,11 @@ class PhaseOneSecurityTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSee('Masuk ke akun Anda')
+            ->assertSee('Selamat datang kembali')
             ->assertSee('name="email"', false)
             ->assertSee('name="password"', false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('data-passkey-autofill', false)
             ->assertSee('Lupa password?')
             ->assertSee('Masuk dengan Passkey');
     }

@@ -32,10 +32,37 @@ function tickCountdowns() {
     });
 }
 
+function initPasswordToggles() {
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+        const target = document.querySelector(button.dataset.target || '');
+
+        if (!target || target.type !== 'password') {
+            return;
+        }
+
+        button.addEventListener('click', () => {
+            const reveal = target.type === 'password';
+
+            target.type = reveal ? 'text' : 'password';
+            button.setAttribute('aria-label', reveal ? 'Sembunyikan password' : 'Tampilkan password');
+            button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+
+            const icon = button.querySelector('i');
+
+            if (icon) {
+                icon.className = `ti ${reveal ? 'ti-eye-off' : 'ti-eye'}`;
+            }
+
+            target.focus({ preventScroll: true });
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     tickCountdowns();
     setInterval(tickCountdowns, 1000);
 
+    initPasswordToggles();
     restoreScrollPosition();
     initNotificationPolling();
     initPushNotifications();
